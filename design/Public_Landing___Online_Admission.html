@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fatuga School — Jigjiga, Ethiopia | Public Landing &amp; Online Admission</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#904d00",
+            "on-background": "#0b1c30",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-container": "#663500",
+            "primary-fixed": "#b1f2be",
+            "surface": "#f8f9ff",
+            "primary-container": "#14532d",
+            "on-surface-variant": "#404941",
+            "inverse-surface": "#213145",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#96d5a3",
+            "surface-tint": "#2e6a41",
+            "error": "#ba1a1a",
+            "secondary-container": "#fe932c",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#00210d",
+            "on-tertiary-fixed": "#3c0613",
+            "outline-variant": "#c0c9be",
+            "on-tertiary-fixed-variant": "#73323d",
+            "surface-container-highest": "#d3e4fe",
+            "outline": "#717970",
+            "secondary-fixed-dim": "#ffb77d",
+            "surface-variant": "#d3e4fe",
+            "secondary-fixed": "#ffdcc3",
+            "tertiary-fixed": "#ffd9dc",
+            "tertiary-fixed-dim": "#ffb2bb",
+            "primary": "#003b1b",
+            "on-error": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "background": "#f8f9ff",
+            "on-primary-fixed-variant": "#12512c",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#6e3900",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#591d28",
+            "surface-container-low": "#eff4ff",
+            "surface-container": "#e5eeff",
+            "primary-fixed-dim": "#96d5a3",
+            "tertiary-container": "#75333e",
+            "on-tertiary-container": "#f79eaa",
+            "error-container": "#ffdad6",
+            "surface-dim": "#cbdbf5",
+            "on-primary-container": "#87c695",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed": "#2f1500"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface dark:bg-inverse-surface dark:text-inverse-on-surface font-body-md text-body-md antialiased transition-colors duration-200">
+<!-- TopNavBar -->
+<header class="docked full-width sticky top-0 z-40 border-b border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-6 py-3">
+<!-- Brand Logo -->
+<a class="flex items-center gap-3 group" href="#home">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined">school</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary dark:text-inverse-primary leading-none">Fatuga School</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-inverse-on-surface">Jigjiga, Ethiopia</span>
+</div>
+</a>
+<!-- Desktop Navigation Links -->
+<nav aria-label="Main Navigation" class="hidden md:flex items-center gap-6">
+<a class="font-label-lg text-label-lg text-primary dark:text-inverse-primary font-bold border-b-2 border-primary dark:border-inverse-primary pb-1" href="#home">Home</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary px-2 py-1 rounded-lg transition-colors" href="#features">Features</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary px-2 py-1 rounded-lg transition-colors" href="#admissions">Admissions</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary px-2 py-1 rounded-lg transition-colors" href="#contact">Contact</a>
+</nav>
+<!-- Trailing Utility Controls & Login -->
+<div class="flex items-center gap-2 sm:gap-3">
+<!-- Language Switcher (EN / SO / AR) -->
+<div class="hidden sm:flex items-center bg-surface-container-low dark:bg-surface-container rounded-full p-1 border border-outline-variant dark:border-outline">
+<span aria-hidden="true" class="material-symbols-outlined text-on-surface-variant dark:text-inverse-on-surface text-base px-1.5">translate</span>
+<button class="lang-btn px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed font-semibold transition-colors" data-lang="EN" type="button">EN</button>
+<button class="lang-btn px-2 py-0.5 rounded-full font-label-sm text-label-sm text-on-surface-variant dark:text-inverse-on-surface hover:text-primary transition-colors" data-lang="SO" type="button">SO</button>
+<button class="lang-btn px-2 py-0.5 rounded-full font-label-sm text-label-sm text-on-surface-variant dark:text-inverse-on-surface hover:text-primary transition-colors" data-lang="AR" type="button">AR</button>
+</div>
+<!-- Calendar Toggle (Gregorian / Ethiopian) -->
+<button class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low dark:bg-surface-container border border-outline-variant dark:border-outline text-on-surface dark:text-inverse-on-surface hover:text-primary transition-colors" id="calendarToggle" title="Toggle Calendar (Gregorian / Ethiopian)" type="button">
+<span class="material-symbols-outlined text-base text-secondary">calendar_month</span>
+<span class="font-label-sm text-label-sm" id="calendarLabel">Gregorian</span>
+</button>
+<!-- Light/Dark Mode Toggle -->
+<button aria-label="Toggle dark mode" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-low dark:bg-surface-container border border-outline-variant dark:border-outline text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" id="themeToggle" type="button">
+<span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+</button>
+<!-- Prominent Login Button -->
+<a class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150 shadow-sm" href="#login">
+          Login
+        </a>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-primary-container text-on-primary py-16 lg:py-24" id="home">
+<div class="absolute inset-0 opacity-10 pointer-events-none bg-gradient-to-br from-primary-fixed via-transparent to-secondary-container"></div>
+<div class="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<!-- Left Content -->
+<div class="lg:col-span-7 space-y-6">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-md text-label-md">
+<span class="material-symbols-outlined text-base">auto_awesome</span>
+<span>2025/2026 Academic Year Admissions Open</span>
+</div>
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-primary tracking-tight">
+            Shaping Tomorrow’s Leaders in Jigjiga &amp; the Horn of Africa
+          </h1>
+<p class="font-body-lg text-body-lg text-primary-fixed max-w-2xl">
+            Fatuga School delivers modern, values-driven K–12 education combining national academic rigor, trilingual fluency in English, Somali, and Arabic, and digital parent connectivity.
+          </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<a class="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-secondary-container text-on-secondary-fixed font-title-md text-title-md hover:bg-secondary-fixed-dim active:scale-95 transition-all duration-150 shadow-md" href="#admissions">
+<span>Apply for Admission</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</a>
+<a class="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-primary-fixed-dim text-on-primary font-title-md text-title-md hover:bg-primary active:scale-95 transition-all duration-150" href="#features">
+<span>Explore Programs</span>
+</a>
+</div>
+<!-- Quick Trust Metrics -->
+<div class="grid grid-cols-3 gap-4 pt-6 border-t border-surface-tint/40 max-w-lg">
+<div>
+<p class="font-headline-md text-headline-md text-secondary-fixed">1,200+</p>
+<p class="font-body-sm text-body-sm text-primary-fixed">Enrolled Students</p>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-secondary-fixed">98%</p>
+<p class="font-body-sm text-body-sm text-primary-fixed">National Exam Pass</p>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-secondary-fixed">KG–12</p>
+<p class="font-body-sm text-body-sm text-primary-fixed">Complete Pathway</p>
+</div>
+</div>
+</div>
+<!-- Right Visual Card -->
+<div class="lg:col-span-5 relative">
+<div class="rounded-xl overflow-hidden border border-primary-fixed-dim/30 bg-surface-container-lowest shadow-xl">
+<img class="w-full h-80 lg:h-96 object-cover" data-alt="Modern private school campus in Jigjiga, Ethiopia with bright sunlit classrooms, manicured courtyard greenery, and uniformed students walking happily with books. The architectural style is clean, corporate-modern with warm natural stone, deep emerald green accents, and soft golden morning light creating an inviting, prestigious academic atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlwairTLmKepv4tTzrprSkx8VxgohQxbLL4wHybeyYelG2XK4Kd3SOJJJcUqHI1aSM-mR4LXjpvgPzaMXhudriT-U0ik-l5pb45stAz6oOpj4fK9-PPE7ru3or37R-qQH-5Eh9GKpsY5NBsB4Fjo6k_XwqTRKOFI7t8LRGeBYqxkmAONJ0spXmw6_9mnHj6tMjUVYpCah4KCN_BH7cbOt7drvW423-aHlN5OrYXxE"/>
+<div class="p-5 bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined">verified</span>
+</div>
+<div>
+<p class="font-title-md text-title-md">Accredited K–12 Campus</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface">Qabale 04, Jigjiga City</p>
+</div>
+</div>
+<span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">Morning &amp; Afternoon</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- School Features Section -->
+<section class="py-16 lg:py-24 bg-surface dark:bg-inverse-surface" id="features">
+<div class="max-w-7xl mx-auto px-6">
+<div class="max-w-2xl mb-12">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Why Fatuga School</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface mt-2">
+            Built for Academic Rigor &amp; Everyday Peace of Mind
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant dark:text-inverse-on-surface mt-3">
+            Every detail of our curriculum and campus operations is designed to help students thrive and keep parents informed.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Feature 1 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-surface-container p-6 border border-outline-variant dark:border-outline flex flex-col justify-between hover:border-primary transition-colors">
+<div>
+<div class="w-12 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center mb-5">
+<span class="material-symbols-outlined">menu_book</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface mb-2">Academic Excellence</h3>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">
+                Structured STEM, humanities, and national exam preparation led by experienced, certified educators.
+              </p>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-surface-container p-6 border border-outline-variant dark:border-outline flex flex-col justify-between hover:border-primary transition-colors">
+<div>
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center mb-5">
+<span class="material-symbols-outlined">translate</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface mb-2">Bilingual &amp; Arabic Support</h3>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">
+                Balanced instruction in English and Somali with dedicated Arabic language and cultural literacy tracks.
+              </p>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-surface-container p-6 border border-outline-variant dark:border-outline flex flex-col justify-between hover:border-primary transition-colors">
+<div>
+<div class="w-12 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center mb-5">
+<span class="material-symbols-outlined">devices</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface mb-2">Digital Parent Portal</h3>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">
+                Real-time attendance alerts, term grade reports, and transparent fee tracking from any phone.
+              </p>
+</div>
+</div>
+<!-- Feature 4 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-surface-container p-6 border border-outline-variant dark:border-outline flex flex-col justify-between hover:border-primary transition-colors">
+<div>
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center mb-5">
+<span class="material-symbols-outlined">verified_user</span>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface mb-2">Safe Campus</h3>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">
+                Gated campus with trained security, clean drinking water, shaded play areas, and dedicated health support.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Online Admission Form Section -->
+<section class="py-16 lg:py-24 bg-surface-container-low dark:bg-surface-container" id="admissions">
+<div class="max-w-5xl mx-auto px-6">
+<div class="text-center max-w-2xl mx-auto mb-10">
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Online Admission</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface mt-2">
+            Apply for 2025/2026 Enrollment
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface mt-2">
+            Complete the student and parent details below. Our admissions office in Jigjiga will contact you within 2 business days.
+          </p>
+</div>
+<form class="rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline p-6 md:p-8 shadow-sm space-y-8" id="admissionForm">
+<!-- Student Details -->
+<div>
+<div class="flex items-center justify-between border-b border-outline-variant dark:border-outline pb-3 mb-5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary">person</span>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface">Student Details</h3>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container-low dark:bg-surface-container font-label-sm text-label-sm text-on-surface-variant dark:text-inverse-on-surface" id="dobCalendarBadge">
+                Calendar: Gregorian
+              </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+<div>
+<label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5" for="studentName">Full Name *</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary focus:border-primary" id="studentName" name="studentName" placeholder="e.g., Abdirahman Hassan Ali" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5" for="studentDob">
+                  Date of Birth (<span id="dobModeText">Gregorian</span>) *
+                </label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary focus:border-primary" id="studentDob" name="studentDob" required="" type="date"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5" for="gradeApplying">Grade Applying For *</label>
+<select class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary focus:border-primary" id="gradeApplying" name="gradeApplying" required="">
+<option value="">Select Grade</option>
+<option value="KG-1">KG-1</option>
+<option value="KG-2">KG-2</option>
+<option value="Grade 1">Grade 1</option>
+<option value="Grade 2">Grade 2</option>
+<option value="Grade 3">Grade 3</option>
+<option value="Grade 4">Grade 4</option>
+<option value="Grade 5">Grade 5</option>
+<option value="Grade 6">Grade 6</option>
+<option value="Grade 7">Grade 7</option>
+<option value="Grade 8">Grade 8</option>
+<option value="Grade 9">Grade 9</option>
+<option value="Grade 10">Grade 10</option>
+<option value="Grade 11">Grade 11</option>
+<option value="Grade 12">Grade 12</option>
+</select>
+</div>
+<div>
+<span class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5">Shift Preference *</span>
+<div class="grid grid-cols-2 gap-3">
+<label class="flex items-center gap-2 h-10 px-3 rounded-lg border border-outline-variant dark:border-outline cursor-pointer hover:bg-surface-container-low dark:hover:bg-surface-container">
+<input checked="" class="text-primary focus:ring-primary" name="shift" type="radio" value="Morning"/>
+<span class="font-body-md text-body-md">Morning Shift</span>
+</label>
+<label class="flex items-center gap-2 h-10 px-3 rounded-lg border border-outline-variant dark:border-outline cursor-pointer hover:bg-surface-container-low dark:hover:bg-surface-container">
+<input class="text-primary focus:ring-primary" name="shift" type="radio" value="Afternoon"/>
+<span class="font-body-md text-body-md">Afternoon Shift</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Parent/Guardian Details -->
+<div>
+<div class="flex items-center gap-2 border-b border-outline-variant dark:border-outline pb-3 mb-5">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary">family_restroom</span>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface">Parent / Guardian Details</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+<div>
+<label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5" for="parentName">Parent / Guardian Name *</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary focus:border-primary" id="parentName" name="parentName" placeholder="e.g., Halima Mohamed" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5" for="parentPhone">Phone Number *</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary focus:border-primary" id="parentPhone" name="parentPhone" placeholder="+251 91 234 5678" required="" type="tel"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface mb-1.5" for="parentEmail">Email Address</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary focus:border-primary" id="parentEmail" name="parentEmail" placeholder="parent@example.com" type="email"/>
+</div>
+</div>
+</div>
+<!-- Submit Button & Feedback -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface">
+              By submitting, you agree to Fatuga School’s admissions review process.
+            </p>
+<button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md hover:bg-primary active:scale-95 transition-all duration-150 shadow-sm" type="submit">
+<span>Submit Application</span>
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+<div class="hidden rounded-lg bg-primary-fixed text-on-primary-fixed p-4 flex items-center gap-3" id="formSuccess">
+<span class="material-symbols-outlined">check_circle</span>
+<p class="font-body-md text-body-md font-medium">
+              Application received! Our Jigjiga Admissions Office will contact you shortly to schedule an assessment.
+            </p>
+</div>
+</form>
+</div>
+</section>
+<!-- Contact Section -->
+<section class="py-16 lg:py-20 bg-surface dark:bg-inverse-surface" id="contact">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-5 space-y-6">
+<div>
+<span class="font-label-md text-label-md text-secondary uppercase tracking-wider">Visit Us</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface mt-2">
+              Contact Fatuga School
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface mt-2">
+              Our campus office is open Saturday through Thursday, 7:30 AM – 4:30 PM.
+            </p>
+</div>
+<div class="space-y-4">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low dark:bg-surface-container flex items-center justify-center text-primary dark:text-inverse-primary shrink-0">
+<span class="material-symbols-outlined">location_on</span>
+</div>
+<div>
+<p class="font-title-md text-title-md">Jigjiga Campus</p>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">Qabale 04, Near Main University Road, Jigjiga, Somali Region, Ethiopia</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low dark:bg-surface-container flex items-center justify-center text-primary dark:text-inverse-primary shrink-0">
+<span class="material-symbols-outlined">call</span>
+</div>
+<div>
+<p class="font-title-md text-title-md">Phone</p>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">+251 25 775 4321 / +251 91 500 8899</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low dark:bg-surface-container flex items-center justify-center text-primary dark:text-inverse-primary shrink-0">
+<span class="material-symbols-outlined">mail</span>
+</div>
+<div>
+<p class="font-title-md text-title-md">Email</p>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">admissions@fatugaschool.edu.et</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-7">
+<div class="rounded-xl overflow-hidden border border-outline-variant dark:border-outline bg-surface-container-lowest shadow-sm">
+<img class="w-full h-72 object-cover" data-alt="Clean, modern architectural map illustration of Jigjiga, Ethiopia highlighting Qabale 04 and main city avenues in a minimalist light-mode palette of soft slate, crisp white, and deep emerald green location pins. The map is clear, legible, and designed with corporate-modern UI precision." data-location="Jigjiga, Ethiopia" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSrfyl4JY-qd9OMTrcHDIb2QN45Lqnpdolsc3FUjrVJC5R50M9GWPxE7pW3uaBKaPL_swpgo2c9Czfhh9upi5va2OBR2NPvWp9l-Q0jQ6JBuIsnc5Mw0hlajR8hyxTDGGL5a02IH9gKOrblmLoqgRf6G2mNAcO-Y0Vwfn4VW7PhHrqgPfYmlJpqUkH1Xa4_-gOKtxSgeR9h2voNNiDWA25YcmkLe_TAx6-zRDNEnk"/>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="docked full-width bottom border-t border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface">
+<div class="flex flex-col md:flex-row items-center justify-between w-full max-w-7xl mx-auto px-6 py-8 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface">
+        © 2025 Fatuga School Management System. Jigjiga, Ethiopia.
+      </p>
+<div class="flex flex-wrap items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#features">About Us</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#admissions">Admissions</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#contact">Contact</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#privacy">Privacy Policy</a>
+</div>
+</div>
+</footer>
+<script>
+    // Light / Dark Mode Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    });
+
+    // Calendar Toggle (Gregorian / Ethiopian)
+    const calendarToggle = document.getElementById('calendarToggle');
+    const calendarLabel = document.getElementById('calendarLabel');
+    const dobCalendarBadge = document.getElementById('dobCalendarBadge');
+    const dobModeText = document.getElementById('dobModeText');
+    let isEthiopian = false;
+
+    calendarToggle.addEventListener('click', () => {
+      isEthiopian = !isEthiopian;
+      const mode = isEthiopian ? 'Ethiopian' : 'Gregorian';
+      calendarLabel.textContent = mode;
+      dobCalendarBadge.textContent = `Calendar: ${mode}`;
+      dobModeText.textContent = mode;
+    });
+
+    // Language Switcher Active State
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.classList.remove('bg-secondary-container', 'text-on-secondary-fixed', 'font-semibold');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-secondary-container', 'text-on-secondary-fixed', 'font-semibold');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Admission Form Submission
+    const admissionForm = document.getElementById('admissionForm');
+    const formSuccess = document.getElementById('formSuccess');
+    admissionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formSuccess.classList.remove('hidden');
+      admissionForm.reset();
+    });
+  </script>
+</body></html>

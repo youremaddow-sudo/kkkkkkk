@@ -1,0 +1,6 @@
+{
+  "name": "Fatuga School Management System",
+  "description": "Unified academic, attendance, examination, and ETB fee collection platform for Fatuga School, Jigjiga Campus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

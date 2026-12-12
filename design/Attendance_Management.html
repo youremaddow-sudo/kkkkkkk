@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Attendance Management — Fatuga School (Jigjiga Campus)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#0b1c30",
+            "primary": "#003b1b",
+            "surface-container-highest": "#d3e4fe",
+            "on-surface-variant": "#404941",
+            "inverse-primary": "#96d5a3",
+            "outline-variant": "#c0c9be",
+            "inverse-surface": "#213145",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#717970",
+            "secondary-fixed-dim": "#ffb77d",
+            "tertiary": "#591d28",
+            "on-primary-container": "#87c695",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#ffdcc3",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary-fixed": "#00210d",
+            "on-secondary-fixed": "#2f1500",
+            "surface-bright": "#f8f9ff",
+            "secondary": "#904d00",
+            "surface-variant": "#d3e4fe",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#96d5a3",
+            "on-error-container": "#93000a",
+            "surface-container": "#e5eeff",
+            "on-primary-fixed-variant": "#12512c",
+            "surface-dim": "#cbdbf5",
+            "tertiary-fixed": "#ffd9dc",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed-variant": "#73323d",
+            "surface-tint": "#2e6a41",
+            "surface-container-low": "#eff4ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed": "#3c0613",
+            "on-tertiary-container": "#f79eaa",
+            "primary-container": "#14532d",
+            "on-surface": "#0b1c30",
+            "tertiary-container": "#75333e",
+            "tertiary-fixed-dim": "#ffb2bb",
+            "secondary-container": "#fe932c",
+            "primary-fixed": "#b1f2be",
+            "error-container": "#ffdad6",
+            "surface": "#f8f9ff",
+            "surface-container-high": "#dce9ff",
+            "on-secondary-container": "#663500",
+            "on-secondary-fixed-variant": "#6e3900",
+            "on-secondary": "#ffffff",
+            "background": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Plus Jakarta Sans"],
+            "title-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen">
+<!-- Persistent SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 sticky top-0 left-0 border-r border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface px-4 py-6 shrink-0 z-30">
+<div class="space-y-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<img class="w-10 h-10 rounded-lg object-cover border border-outline-variant" data-alt="A clean, modern circular school crest emblem for Fatuga School featuring an open book and an olive branch in deep emerald green and warm gold on a crisp white background, minimalist vector academic style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkTZC7ylxBvPnTP7Shsgj_YDS-o761ihzLxHO1g_j5WRZ0_xTxLQT0QZitn5vygC43yy7k2DvVk5uN6puM69ERUU5qmm-DeL0vcexTszbn-KrrY0rwisdmd-gdencQ_ECdHkXMdhLk6Hf4idkhH_1A0b-G33aiUbL8dHVsPZ70YwuCankMT-5Kjn1jp11v8yxU1vN-n9fIV8lNOdE8Qwibgk7GkuaDSHMAlzEJkJo">
+<div>
+<div class="font-title-lg text-title-lg text-primary dark:text-inverse-primary leading-tight">Fatuga School</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Jigjiga Campus</div>
+</div>
+</div>
+<!-- Primary Navigation -->
+<nav aria-label="Main Navigation" class="space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">school</span>
+<span>Students &amp; Academic</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary dark:text-inverse-primary font-bold transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">fact_check</span>
+<span>Attendance</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span>Fee Collection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+<span>Announcements</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="space-y-1 pt-4 border-t border-outline-variant">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-error-container hover:text-error transition-all duration-150 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Sticky TopNavBar (no bottom border per Shell Border Ban, separated by subtle shadow) -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest dark:bg-inverse-surface shadow-[0_2px_10px_-3px_rgba(11,28,48,0.06)]">
+<div class="flex items-center justify-between w-full px-6 py-3 gap-4">
+<!-- Left: Search Bar -->
+<div class="flex items-center gap-3 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-10 pl-10 pr-4 rounded-lg border border-outline-variant bg-surface text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-all" placeholder="Search student name, ID, or class..." type="text">
+</div>
+</div>
+<!-- Right: Language, Calendar, Dark Mode, Profile -->
+<div class="flex items-center gap-3">
+<!-- Language Switcher (EN / SO / AR) -->
+<div aria-label="Language Switcher" class="hidden sm:flex items-center bg-surface-container-low p-1 rounded-full border border-outline-variant" role="group">
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container font-semibold transition-all" onclick="setLang(this)" type="button">EN</button>
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" onclick="setLang(this)" type="button">SO</button>
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" onclick="setLang(this)" type="button">AR</button>
+</div>
+<!-- Calendar Toggle (Gregorian / Ethiopian) -->
+<button class="hidden md:flex items-center gap-1.5 h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-all" id="calendarToggle" onclick="toggleCalendar()" title="Toggle Gregorian / Ethiopian Calendar" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">calendar_month</span>
+<span id="calendarLabel">Gregorian</span>
+</button>
+<!-- Dark Mode Toggle -->
+<button aria-label="Toggle Dark Mode" class="flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-primary transition-all" onclick="document.documentElement.classList.toggle('dark')" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<!-- Admin Profile -->
+<div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="Portrait headshot of a friendly East African school administrator in smart business casual attire, warm natural lighting, clean modern office background, crisp corporate photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwV9tcKDubv3E91dB_NkRfy1jAGG-x_jtc7mTYEDl9lQjywOF2kBTNM9Lhj-9yELbPU05PvWxDowOPt18lwm0qDf_AhETjg-qskdB_rbEke4oS9STgMjaCC1fN3N2DY3fzL_lSS5AujJ0Jjlk3n9C5pS2a3eYBYp9p3QVjDwjQG_tpYRElG2MF_8V3SybOAneRUiE4TSm88KYuMuRvDsY-V4319er2y7kCtqffyj0">
+<div class="hidden xl:block text-left">
+<div class="font-label-lg text-label-lg text-on-surface leading-tight">Ustaz Hassan</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Academic Dean</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 p-6 max-w-[1600px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Attendance Management</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Daily and per-subject attendance tracking, absence alerts, and correction logs.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 h-10 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-lg text-label-lg transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export Attendance</span>
+</button>
+<button class="flex items-center gap-2 h-10 px-5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-all active:scale-95" onclick="saveAttendance()" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save Attendance</span>
+</button>
+</div>
+</div>
+<!-- Mode & Filter Bar -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+<!-- Mode Toggle -->
+<div class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start">
+<button class="px-4 py-1.5 rounded-md font-label-lg text-label-lg bg-primary-container text-on-primary transition-all" id="modeDaily" onclick="setMode('daily')" type="button">
+              Daily Roll Call
+            </button>
+<button class="px-4 py-1.5 rounded-md font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all" id="modeSubject" onclick="setMode('subject')" type="button">
+              Per-Subject Attendance
+            </button>
+</div>
+<!-- Filter Dropdowns -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 flex-1 xl:max-w-4xl">
+<select aria-label="Grade" class="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">Grade 10</option>
+<option>Grade 9</option>
+<option>Grade 11</option>
+<option>Grade 12</option>
+</select>
+<select aria-label="Section" class="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">Section A</option>
+<option>Section B</option>
+<option>Section C</option>
+</select>
+<select aria-label="Shift" class="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">Morning</option>
+<option>Afternoon</option>
+</select>
+<select aria-label="Subject" class="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
+<option selected="">Mathematics</option>
+<option>Physics</option>
+<option>English</option>
+<option>Somali</option>
+<option>Arabic</option>
+</select>
+<div class="col-span-2 sm:col-span-1 flex items-center gap-2 h-10 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">event</span>
+<span class="truncate" id="dateDisplay">May 14, 2025 / Ginbot 6, 2017 E.C.</span>
+</div>
+</div>
+</section>
+<!-- Summary KPI Strip -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-on-surface-variant">Present</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-primary" id="kpiPresent">28</span>
+<span class="font-label-md text-label-md text-on-primary-fixed-variant bg-primary-fixed px-2 py-0.5 rounded-full" id="kpiPresentPct">93%</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-on-surface-variant">Absent</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-error" id="kpiAbsent">1</span>
+<span class="font-label-md text-label-md text-on-error-container bg-error-container px-2 py-0.5 rounded-full">Alerted</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined">cancel</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-on-surface-variant">Late</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-secondary" id="kpiLate">1</span>
+<span class="font-label-md text-label-md text-on-secondary-container bg-secondary-fixed px-2 py-0.5 rounded-full">Morning</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">schedule</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+<div>
+<div class="font-label-md text-label-md text-on-surface-variant">Excused</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-on-surface" id="kpiExcused">0</span>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container-low px-2 py-0.5 rounded-full">Verified</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+</div>
+</div>
+</section>
+<!-- 12-Column Workspace Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Main Attendance Table (8 columns) -->
+<section class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Grade 10 — Section A Roster</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">30 enrolled students • Morning Shift</p>
+</div>
+<button class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1" onclick="markAllPresent()" type="button">
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+<span>Mark all Present</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Student</th>
+<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Status Selector</th>
+<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Note / Reason</th>
+<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Parent Alert</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="attendanceTableBody">
+<!-- Row 1: Abdiwahab Hassan (Present) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-status="Present">
+<td class="py-3 px-4">
+<div class="font-label-lg text-label-lg text-on-surface">Abdiwahab Hassan</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0104</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all" onclick="setRowStatus(this, 'Present')" type="button">Present</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-error transition-all" onclick="setRowStatus(this, 'Absent')" type="button">Absent</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-secondary-fixed hover:text-secondary transition-all" onclick="setRowStatus(this, 'Late')" type="button">Late</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all" onclick="setRowStatus(this, 'Excused')" type="button">Excused</button>
+</div>
+</td>
+<td class="py-3 px-4">
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Add note..." type="text">
+</td>
+<td class="py-3 px-4 alert-cell">
+<span class="font-body-sm text-body-sm text-on-surface-variant">—</span>
+</td>
+</tr>
+<!-- Row 2: Halima Mohamed (Present) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-status="Present">
+<td class="py-3 px-4">
+<div class="font-label-lg text-label-lg text-on-surface">Halima Mohamed</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0105</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all" onclick="setRowStatus(this, 'Present')" type="button">Present</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-error transition-all" onclick="setRowStatus(this, 'Absent')" type="button">Absent</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-secondary-fixed hover:text-secondary transition-all" onclick="setRowStatus(this, 'Late')" type="button">Late</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all" onclick="setRowStatus(this, 'Excused')" type="button">Excused</button>
+</div>
+</td>
+<td class="py-3 px-4">
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Add note..." type="text">
+</td>
+<td class="py-3 px-4 alert-cell">
+<span class="font-body-sm text-body-sm text-on-surface-variant">—</span>
+</td>
+</tr>
+<!-- Row 3: Dawit Tesfaye (Late) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-status="Late">
+<td class="py-3 px-4">
+<div class="font-label-lg text-label-lg text-on-surface">Dawit Tesfaye</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0108</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed-variant transition-all" onclick="setRowStatus(this, 'Present')" type="button">Present</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-error transition-all" onclick="setRowStatus(this, 'Absent')" type="button">Absent</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container font-semibold transition-all" onclick="setRowStatus(this, 'Late')" type="button">Late</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all" onclick="setRowStatus(this, 'Excused')" type="button">Excused</button>
+</div>
+</td>
+<td class="py-3 px-4">
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" type="text" value="Arrived 15 mins late (bus delay)">
+</td>
+<td class="py-3 px-4 alert-cell">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">sms</span>
+                        SMS &amp; App Sent
+                      </span>
+</td>
+</tr>
+<!-- Row 4: Fadumo Ali (Present) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-status="Present">
+<td class="py-3 px-4">
+<div class="font-label-lg text-label-lg text-on-surface">Fadumo Ali</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0112</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all" onclick="setRowStatus(this, 'Present')" type="button">Present</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-error transition-all" onclick="setRowStatus(this, 'Absent')" type="button">Absent</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-secondary-fixed hover:text-secondary transition-all" onclick="setRowStatus(this, 'Late')" type="button">Late</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all" onclick="setRowStatus(this, 'Excused')" type="button">Excused</button>
+</div>
+</td>
+<td class="py-3 px-4">
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Add note..." type="text">
+</td>
+<td class="py-3 px-4 alert-cell">
+<span class="font-body-sm text-body-sm text-on-surface-variant">—</span>
+</td>
+</tr>
+<!-- Row 5: Yonas Bekele (Absent) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-status="Absent">
+<td class="py-3 px-4">
+<div class="font-label-lg text-label-lg text-on-surface">Yonas Bekele</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0115</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed-variant transition-all" onclick="setRowStatus(this, 'Present')" type="button">Present</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-error text-on-error font-semibold transition-all" onclick="setRowStatus(this, 'Absent')" type="button">Absent</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-secondary-fixed hover:text-secondary transition-all" onclick="setRowStatus(this, 'Late')" type="button">Late</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all" onclick="setRowStatus(this, 'Excused')" type="button">Excused</button>
+</div>
+</td>
+<td class="py-3 px-4">
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" type="text" value="Unreported absence">
+</td>
+<td class="py-3 px-4 alert-cell"><div class="flex items-center gap-1.5 flex-wrap"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px]">sms</span>SMS &amp; App Sent</span><a href="tel:+251915550189" title="Call Parent" class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-sm text-label-sm transition-colors"><span class="material-symbols-outlined text-[14px] text-primary">call</span>Call</a><a href="https://wa.me/251915550189?text=Hello%2C%20Yonas%20Bekele%20was%20marked%20absent%20today%20at%20Fatuga%20School." target="_blank" rel="noopener noreferrer" title="WhatsApp Parent" class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary-fixed text-primary font-label-sm text-label-sm transition-colors"><span class="material-symbols-outlined text-[14px]">chat</span>WhatsApp</a></div></td>
+</tr>
+<!-- Row 6: Amina Farah (Present) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-status="Present">
+<td class="py-3 px-4">
+<div class="font-label-lg text-label-lg text-on-surface">Amina Farah</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0119</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all" onclick="setRowStatus(this, 'Present')" type="button">Present</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-error-container hover:text-error transition-all" onclick="setRowStatus(this, 'Absent')" type="button">Absent</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-secondary-fixed hover:text-secondary transition-all" onclick="setRowStatus(this, 'Late')" type="button">Late</button>
+<button class="status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all" onclick="setRowStatus(this, 'Excused')" type="button">Excused</button>
+</div>
+</td>
+<td class="py-3 px-4">
+<input class="w-full h-9 px-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Add note..." type="text">
+</td>
+<td class="py-3 px-4 alert-cell">
+<span class="font-body-sm text-body-sm text-on-surface-variant">—</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Right Side Panel (4 columns) -->
+<aside class="lg:col-span-4 space-y-6">
+<!-- Card 1: Repeated-Absence Alerts -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[20px]">warning</span>
+<h3 class="font-title-md text-title-md text-on-surface">Repeated-Absence Alerts</h3>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">3+ This Term</span>
+</div>
+<div class="space-y-3"><div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant space-y-2.5"><div class="flex items-center justify-between gap-3"><div><div class="font-label-lg text-label-lg text-on-surface">Yonas Bekele</div><div class="font-body-sm text-body-sm text-error font-medium">4 absences this term</div></div><span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm shrink-0">Parent Notified</span></div><div class="flex items-center gap-2 pt-1 border-t border-outline-variant"><a href="tel:+251915550189" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors"><span class="material-symbols-outlined text-[14px] text-primary">call</span>Call</a><a href="https://wa.me/251915550189?text=Hello%2C%20regarding%20Yonas%20Bekele%27s%20attendance%20at%20Fatuga%20School." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-primary-fixed text-primary font-label-sm text-label-sm transition-colors"><span class="material-symbols-outlined text-[14px]">chat</span>WhatsApp</a></div></div><div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant space-y-2.5"><div class="flex items-center justify-between gap-3"><div><div class="font-label-lg text-label-lg text-on-surface">Fadumo Ali</div><div class="font-body-sm text-body-sm text-secondary font-medium">3 absences this term</div></div><span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm shrink-0">Follow-up Due</span></div><div class="flex items-center gap-2 pt-1 border-t border-outline-variant"><a href="tel:+251915550142" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors"><span class="material-symbols-outlined text-[14px] text-primary">call</span>Call</a><a href="https://wa.me/251915550142?text=Hello%2C%20regarding%20Fadumo%20Ali%27s%20attendance%20at%20Fatuga%20School." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-primary-fixed text-primary font-label-sm text-label-sm transition-colors"><span class="material-symbols-outlined text-[14px]">chat</span>WhatsApp</a></div></div></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5 pt-1"><span class="material-symbols-outlined text-[14px]">lock</span><span>Parent numbers visible only to Admin &amp; assigned Teacher.</span></p></div>
+<!-- Card 2: Correction Audit Log -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">history</span>
+<h3 class="font-title-md text-title-md text-on-surface">Correction Audit Log</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Today</span>
+</div>
+<div class="space-y-3">
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Abdiwahab Hassan</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">09:15 AM</span>
+</div>
+<div class="flex items-center gap-1.5 font-label-md text-label-md">
+<span class="text-error line-through">Absent</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+<span class="text-primary font-semibold">Present</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Parent called with medical note • Edited by Teacher</p>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Dawit Tesfaye</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">08:42 AM</span>
+</div>
+<div class="flex items-center gap-1.5 font-label-md text-label-md">
+<span class="text-error line-through">Absent</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+<span class="text-secondary font-semibold">Late</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Checked in at gate • Edited by Admin</p>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<!-- Save Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-primary-container text-on-primary shadow-lg font-label-lg text-label-lg" id="saveToast">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Attendance saved and parent alerts dispatched.</span>
+</div>
+<script>
+    function setLang(btn) {
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+        b.classList.add('text-on-surface-variant');
+      });
+      btn.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+      btn.classList.remove('text-on-surface-variant');
+    }
+
+    let isEthiopian = false;
+    function toggleCalendar() {
+      isEthiopian = !isEthiopian;
+      document.getElementById('calendarLabel').textContent = isEthiopian ? 'Ethiopian' : 'Gregorian';
+      document.getElementById('dateDisplay').textContent = isEthiopian
+        ? 'Ginbot 6, 2017 E.C.'
+        : 'May 14, 2025 / Ginbot 6, 2017 E.C.';
+    }
+
+    function setMode(mode) {
+      const dailyBtn = document.getElementById('modeDaily');
+      const subjectBtn = document.getElementById('modeSubject');
+      if (mode === 'daily') {
+        dailyBtn.className = 'px-4 py-1.5 rounded-md font-label-lg text-label-lg bg-primary-container text-on-primary transition-all';
+        subjectBtn.className = 'px-4 py-1.5 rounded-md font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all';
+      } else {
+        subjectBtn.className = 'px-4 py-1.5 rounded-md font-label-lg text-label-lg bg-primary-container text-on-primary transition-all';
+        dailyBtn.className = 'px-4 py-1.5 rounded-md font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-all';
+      }
+    }
+
+    function setRowStatus(btn, status) {
+      const row = btn.closest('tr');
+      row.setAttribute('data-status', status);
+      const pills = row.querySelectorAll('.status-pill');
+      pills.forEach(p => {
+        p.className = 'status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant transition-all';
+      });
+
+      if (status === 'Present') {
+        btn.className = 'status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all';
+      } else if (status === 'Absent') {
+        btn.className = 'status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-error text-on-error font-semibold transition-all';
+      } else if (status === 'Late') {
+        btn.className = 'status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container font-semibold transition-all';
+      } else if (status === 'Excused') {
+        btn.className = 'status-pill px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface font-semibold transition-all';
+      }
+
+      const alertCell = row.querySelector('.alert-cell');
+      if (status === 'Absent') {
+        alertCell.innerHTML = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px]">sms</span>SMS &amp; App Sent</span>';
+      } else if (status === 'Late') {
+        alertCell.innerHTML = '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px]">sms</span>SMS &amp; App Sent</span>';
+      } else {
+        alertCell.innerHTML = '<span class="font-body-sm text-body-sm text-on-surface-variant">—</span>';
+      }
+
+      updateKPIs();
+    }
+
+    function markAllPresent() {
+      document.querySelectorAll('#attendanceTableBody tr').forEach(row => {
+        const presentBtn = row.querySelector('.status-pill');
+        setRowStatus(presentBtn, 'Present');
+      });
+    }
+
+    function updateKPIs() {
+      const rows = document.querySelectorAll('#attendanceTableBody tr');
+      let present = 24; // base for remaining 24 students not shown in 6-row preview
+      let absent = 0;
+      let late = 0;
+      let excused = 0;
+
+      rows.forEach(r => {
+        const s = r.getAttribute('data-status');
+        if (s === 'Present') present++;
+        else if (s === 'Absent') absent++;
+        else if (s === 'Late') late++;
+        else if (s === 'Excused') excused++;
+      });
+
+      document.getElementById('kpiPresent').textContent = present;
+      document.getElementById('kpiPresentPct').textContent = Math.round((present / 30) * 100) + '%';
+      document.getElementById('kpiAbsent').textContent = absent;
+      document.getElementById('kpiLate').textContent = late;
+      document.getElementById('kpiExcused').textContent = excused;
+    }
+
+    function saveAttendance() {
+      const toast = document.getElementById('saveToast');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+  </script>
+
+
+</body></html>

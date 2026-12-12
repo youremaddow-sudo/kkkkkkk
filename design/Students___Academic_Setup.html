@@ -1,0 +1,533 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Students &amp; Academic Setup — Fatuga School</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#904d00",
+            "on-background": "#0b1c30",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-container": "#663500",
+            "primary-fixed": "#b1f2be",
+            "surface": "#f8f9ff",
+            "primary-container": "#14532d",
+            "on-surface-variant": "#404941",
+            "inverse-surface": "#213145",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#96d5a3",
+            "surface-tint": "#2e6a41",
+            "error": "#ba1a1a",
+            "secondary-container": "#fe932c",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#00210d",
+            "on-tertiary-fixed": "#3c0613",
+            "outline-variant": "#c0c9be",
+            "on-tertiary-fixed-variant": "#73323d",
+            "surface-container-highest": "#d3e4fe",
+            "outline": "#717970",
+            "secondary-fixed-dim": "#ffb77d",
+            "surface-variant": "#d3e4fe",
+            "secondary-fixed": "#ffdcc3",
+            "tertiary-fixed": "#ffd9dc",
+            "tertiary-fixed-dim": "#ffb2bb",
+            "primary": "#003b1b",
+            "on-error": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "background": "#f8f9ff",
+            "on-primary-fixed-variant": "#12512c",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#6e3900",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#591d28",
+            "surface-container-low": "#eff4ff",
+            "surface-container": "#e5eeff",
+            "primary-fixed-dim": "#96d5a3",
+            "tertiary-container": "#75333e",
+            "on-tertiary-container": "#f79eaa",
+            "error-container": "#ffdad6",
+            "surface-dim": "#cbdbf5",
+            "on-primary-container": "#87c695",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed": "#2f1500"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface font-body-md text-body-md antialiased min-h-screen flex">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="hidden lg:flex flex-col justify-between h-screen sticky top-0 w-64 shrink-0 px-4 py-6 border-r border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface z-30">
+<div class="space-y-8">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-xl">school</span>
+</div>
+<div>
+<div class="font-title-lg text-title-lg text-primary dark:text-inverse-primary leading-tight">Fatuga School</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface/70">Jigjiga Campus</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="space-y-1.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed/40 dark:bg-primary-container/40 text-primary dark:text-inverse-primary font-bold font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">school</span>
+<span>Students &amp; Academic</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">fact_check</span>
+<span>Attendance</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">payments</span>
+<span>Fee Collection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">campaign</span>
+<span>Announcements</span>
+</a>
+</nav>
+</div>
+<!-- Footer Tabs -->
+<div class="space-y-1.5 pt-4 border-t border-outline-variant/60 dark:border-outline/60">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-error-container/40 hover:text-error font-label-lg text-label-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Top Utility Bar (TopNavBar) -->
+<header class="sticky top-0 z-40 w-full px-6 py-3 border-b border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface flex items-center justify-between gap-4">
+<!-- Left: Mobile Menu + Search Bar -->
+<div class="flex items-center gap-3 flex-1 max-w-md">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+<input class="w-full h-10 pl-10 pr-4 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 text-body-md font-body-md placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary-container" placeholder="Search students, ID, or parent..." type="text">
+</div>
+</div>
+<!-- Right: Language, Calendar, Dark Mode, Profile -->
+<div class="flex items-center gap-2 sm:gap-3">
+<!-- Language Switcher (EN / SO / AR) -->
+<div aria-label="Language switcher" class="hidden sm:flex items-center bg-surface-container-low dark:bg-surface-container/20 p-1 rounded-full border border-outline-variant/60 dark:border-outline/60" role="group">
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-fixed font-semibold transition-all" data-lang="EN" type="button">EN</button>
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary transition-all" data-lang="SO" type="button">SO</button>
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary transition-all" data-lang="AR" type="button">AR</button>
+</div>
+<!-- Calendar Toggle (Gregorian / Ethiopian) -->
+<button class="flex items-center gap-1.5 h-10 px-3 rounded-full border border-outline-variant/60 dark:border-outline/60 bg-surface-container-low dark:bg-surface-container/20 hover:bg-surface-container text-on-surface dark:text-inverse-on-surface font-label-md text-label-md transition-all" id="calendarToggle" title="Toggle Calendar System" type="button">
+<span class="material-symbols-outlined text-lg text-secondary">calendar_month</span>
+<span class="hidden md:inline" id="calendarLabel">Gregorian</span>
+</button>
+<!-- Light / Dark Mode Toggle -->
+<button aria-label="Toggle dark mode" class="w-10 h-10 rounded-full flex items-center justify-center border border-outline-variant/60 dark:border-outline/60 bg-surface-container-low dark:bg-surface-container/20 hover:bg-surface-container text-on-surface-variant dark:text-inverse-on-surface transition-all" id="themeToggle" type="button">
+<span class="material-symbols-outlined text-xl" id="themeIcon">dark_mode</span>
+</button>
+<!-- Admin Avatar -->
+<div class="flex items-center gap-2.5 pl-1">
+<img alt="Admin user avatar" class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A professional portrait of an Ethiopian school administrator in smart business casual attire, standing in a bright, modern school office with soft natural daylight. The background is clean and minimalist, featuring subtle warm wood and crisp white tones that match a modern corporate academic interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCefnUw7e0ny1h7lZ1S_Pggsle5InqwnUKb9C4sz1H0u30oUv5olEWUxyC3MrepWUTTkXySytq5gXvr_g2ge9d0dMX7ycSUjCOrD7RH0TaGl-l6IdhsFrS7CKEsmsWFLYjijFhipZdRhH2ZNBkogfL4XQm8Rlj94WvLO0g3psveAIjEc2ISsGt_9UoIiAcoZ4e4LVUx_xdj5CuqPG8deg0DfV3i29kiOHnRdTTO3vU">
+</div>
+</div>
+</header>
+<!-- Main Content Workspace -->
+<main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+<!-- Page Header & Top Sub-Navigation Tabs -->
+<div class="space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface">Students &amp; Academic Setup</h1>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface/70 mt-1">Manage student records, academic terms, class sections, and subject timetables for Jigjiga Campus.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-all" type="button">
+<span class="material-symbols-outlined text-lg">download</span>
+<span>Export CSV</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-lg">person_add</span>
+<span>Add Student</span>
+</button>
+</div>
+</div>
+<!-- Top Tabs -->
+<div class="border-b border-outline-variant dark:border-outline flex items-center gap-6 overflow-x-auto">
+<button class="pb-3 border-b-2 border-primary dark:border-inverse-primary text-primary dark:text-inverse-primary font-bold font-label-lg text-label-lg whitespace-nowrap" type="button">Student Directory</button>
+<button class="pb-3 border-b-2 border-transparent text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-primary font-label-lg text-label-lg whitespace-nowrap transition-colors" type="button">Academic Years &amp; Terms</button>
+<button class="pb-3 border-b-2 border-transparent text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-primary font-label-lg text-label-lg whitespace-nowrap transition-colors" type="button">Grades &amp; Sections</button>
+<button class="pb-3 border-b-2 border-transparent text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-primary font-label-lg text-label-lg whitespace-nowrap transition-colors" type="button">Subjects &amp; Timetable</button>
+</div>
+</div>
+<!-- Filter Bar -->
+<section class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline rounded-xl p-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-6">
+<!-- Search -->
+<div class="relative lg:col-span-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" id="tableSearch" placeholder="Filter by name or ID..." type="text">
+</div>
+<!-- Grade -->
+<select class="h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="gradeFilter">
+<option value="">All Grades</option>
+<option value="Grade 8">Grade 8</option>
+<option value="Grade 9">Grade 9</option>
+<option value="Grade 10">Grade 10</option>
+<option value="Grade 11">Grade 11</option>
+</select>
+<!-- Section -->
+<select class="h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="sectionFilter">
+<option value="">All Sections</option>
+<option value="A">Section A</option>
+<option value="B">Section B</option>
+<option value="C">Section C</option>
+</select>
+<!-- Shift -->
+<select class="h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="shiftFilter">
+<option value="">All Shifts</option>
+<option value="Morning">Morning</option>
+<option value="Afternoon">Afternoon</option>
+</select>
+<!-- Status -->
+<select class="h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="statusFilter">
+<option value="">All Statuses</option>
+<option value="Active">Active</option>
+<option value="Transferred">Transferred</option>
+</select>
+<select class="h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="paymentStatusFilter"><option value="">All Payment Statuses</option><option value="Paid">Paid</option><option value="Partially Paid">Partially Paid</option><option value="Unpaid">Unpaid</option></select></div>
+</section>
+<!-- Main Asymmetric Grid: Data Table (8 cols) + Student Profile Summary Card (4 cols) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+<!-- Student Directory Data Table -->
+<div class="xl:col-span-8 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline rounded-xl overflow-hidden">
+<div class="px-6 py-4 border-b border-outline-variant dark:border-outline flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Enrolled Students <span class="text-on-surface-variant font-body-sm text-body-sm ml-1">(6 of 1,248)</span></h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Academic Year 2024/25</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low dark:bg-surface-container/10 border-b border-outline-variant dark:border-outline font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface/80">
+<th class="py-3 px-4">Student</th>
+<th class="py-3 px-4">Family / Parent</th>
+<th class="py-3 px-4">Grade &amp; Sec</th>
+<th class="py-3 px-4">Shift</th>
+<th class="py-3 px-4">Attendance</th>
+<th class="py-3 px-4">Fee Status (ETB)</th>
+<th class="py-3 px-4 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 dark:divide-outline/60 font-body-md text-body-md" id="studentTableBody">
+<!-- Row 1 (Selected by default) -->
+<tr class="student-row bg-primary-fixed/20 dark:bg-primary-container/20 hover:bg-surface-container-low dark:hover:bg-surface-container/10 cursor-pointer transition-colors" data-id="FS-2025-0104">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface dark:text-inverse-on-surface">Abdiwahab Hassan</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0104</div>
+</td>
+<td class="py-3.5 px-4">
+<a class="text-primary dark:text-inverse-primary hover:underline font-medium" href="#">Hassan Omar</a>
+</td>
+<td class="py-3.5 px-4">Grade 10 - A</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">Morning</span>
+</td>
+<td class="py-3.5 px-4 font-semibold text-primary dark:text-inverse-primary">96%</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">Paid (4,500 ETB)</span>
+</td>
+<td class="py-3.5 px-4 text-right"><div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><a href="tel:+251915550142" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm" title="Call Guardian"><span class="material-symbols-outlined text-base">call</span><span>Call</span></a><a href="https://wa.me/251915550142?text=Hello%20Hassan%20Omar%2C%20regarding%20Abdiwahab%20Hassan%20(FS-2025-0104)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed/60 text-on-primary-fixed hover:bg-primary-fixed font-label-sm text-label-sm" title="WhatsApp Guardian"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp</span></a><button class="text-primary dark:text-inverse-primary hover:underline font-label-md text-label-md font-semibold ml-1" type="button">View Profile</button></div></td>
+</tr>
+<!-- Row 2 -->
+<tr class="student-row hover:bg-surface-container-low dark:hover:bg-surface-container/10 cursor-pointer transition-colors" data-id="FS-2025-0118">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface dark:text-inverse-on-surface">Halima Mohamed</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0118</div>
+</td>
+<td class="py-3.5 px-4">
+<a class="text-primary dark:text-inverse-primary hover:underline font-medium" href="#">Mohamed Farah</a>
+</td>
+<td class="py-3.5 px-4">Grade 9 - B</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">Morning</span>
+</td>
+<td class="py-3.5 px-4 font-semibold text-primary dark:text-inverse-primary">98%</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">Paid (4,200 ETB)</span>
+</td>
+<td class="py-3.5 px-4 text-right"><div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><a href="tel:+251915550118" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm" title="Call Guardian"><span class="material-symbols-outlined text-base">call</span><span>Call</span></a><a href="https://wa.me/251915550118?text=Hello%20Mohamed%20Farah%2C%20regarding%20Halima%20Mohamed%20(FS-2025-0118)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed/60 text-on-primary-fixed hover:bg-primary-fixed font-label-sm text-label-sm" title="WhatsApp Guardian"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp</span></a><button class="text-primary dark:text-inverse-primary hover:underline font-label-md text-label-md font-semibold ml-1" type="button">View Profile</button></div></td>
+</tr>
+<!-- Row 3 -->
+<tr class="student-row hover:bg-surface-container-low dark:hover:bg-surface-container/10 cursor-pointer transition-colors" data-id="FS-2025-0142">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface dark:text-inverse-on-surface">Dawit Tesfaye</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0142</div>
+</td>
+<td class="py-3.5 px-4">
+<a class="text-primary dark:text-inverse-primary hover:underline font-medium" href="#">Tesfaye Alemu</a>
+</td>
+<td class="py-3.5 px-4">Grade 11 - A</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed">Afternoon</span>
+</td>
+<td class="py-3.5 px-4 font-semibold text-secondary">84%</td>
+<td class="py-3.5 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed">Partially Paid (1,500 ETB due)</span></td>
+<td class="py-3.5 px-4 text-right"><div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><a href="tel:+251915550143" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm" title="Call Guardian"><span class="material-symbols-outlined text-base">call</span><span>Call</span></a><a href="https://wa.me/251915550143?text=Hello%20Tesfaye%20Alemu%2C%20regarding%20Dawit%20Tesfaye%20(FS-2025-0142)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed/60 text-on-primary-fixed hover:bg-primary-fixed font-label-sm text-label-sm" title="WhatsApp Guardian"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp</span></a><button class="text-primary dark:text-inverse-primary hover:underline font-label-md text-label-md font-semibold ml-1" type="button">View Profile</button></div></td>
+</tr>
+<!-- Row 4 -->
+<tr class="student-row hover:bg-surface-container-low dark:hover:bg-surface-container/10 cursor-pointer transition-colors" data-id="FS-2025-0165">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface dark:text-inverse-on-surface">Fadumo Ali</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0165</div>
+</td>
+<td class="py-3.5 px-4">
+<a class="text-primary dark:text-inverse-primary hover:underline font-medium" href="#">Ali Abdi</a>
+</td>
+<td class="py-3.5 px-4">Grade 8 - C</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">Morning</span>
+</td>
+<td class="py-3.5 px-4 font-semibold text-primary dark:text-inverse-primary">92%</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">Paid (3,800 ETB)</span>
+</td>
+<td class="py-3.5 px-4 text-right"><div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><a href="tel:+251915550165" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm" title="Call Guardian"><span class="material-symbols-outlined text-base">call</span><span>Call</span></a><a href="https://wa.me/251915550165?text=Hello%20Ali%20Abdi%2C%20regarding%20Fadumo%20Ali%20(FS-2025-0165)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed/60 text-on-primary-fixed hover:bg-primary-fixed font-label-sm text-label-sm" title="WhatsApp Guardian"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp</span></a><button class="text-primary dark:text-inverse-primary hover:underline font-label-md text-label-md font-semibold ml-1" type="button">View Profile</button></div></td>
+</tr>
+<!-- Row 5 -->
+<tr class="student-row hover:bg-surface-container-low dark:hover:bg-surface-container/10 cursor-pointer transition-colors" data-id="FS-2025-0189">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface dark:text-inverse-on-surface">Yonas Bekele</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0189</div>
+</td>
+<td class="py-3.5 px-4">
+<a class="text-primary dark:text-inverse-primary hover:underline font-medium" href="#">Bekele Tadesse</a>
+</td>
+<td class="py-3.5 px-4">Grade 10 - B</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed">Afternoon</span>
+</td>
+<td class="py-3.5 px-4 font-semibold text-error">78%</td>
+<td class="py-3.5 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-error-container text-on-error-container">Unpaid (4,500 ETB due)</span></td>
+<td class="py-3.5 px-4 text-right"><div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><a href="tel:+251915550189" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm" title="Call Guardian"><span class="material-symbols-outlined text-base">call</span><span>Call</span></a><a href="https://wa.me/251915550189?text=Hello%20Bekele%20Tadesse%2C%20regarding%20Yonas%20Bekele%20(FS-2025-0189)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed/60 text-on-primary-fixed hover:bg-primary-fixed font-label-sm text-label-sm" title="WhatsApp Guardian"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp</span></a><button class="text-primary dark:text-inverse-primary hover:underline font-label-md text-label-md font-semibold ml-1" type="button">View Profile</button></div></td>
+</tr>
+<!-- Row 6 -->
+<tr class="student-row hover:bg-surface-container-low dark:hover:bg-surface-container/10 cursor-pointer transition-colors" data-id="FS-2025-0201">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface dark:text-inverse-on-surface">Amina Farah</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">FS-2025-0201</div>
+</td>
+<td class="py-3.5 px-4">
+<a class="text-primary dark:text-inverse-primary hover:underline font-medium" href="#">Farah Warsame</a>
+</td>
+<td class="py-3.5 px-4">Grade 9 - A</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">Morning</span>
+</td>
+<td class="py-3.5 px-4 font-semibold text-primary dark:text-inverse-primary">95%</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">Paid (4,200 ETB)</span>
+</td>
+<td class="py-3.5 px-4 text-right"><div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap"><a href="tel:+251915550201" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm" title="Call Guardian"><span class="material-symbols-outlined text-base">call</span><span>Call</span></a><a href="https://wa.me/251915550201?text=Hello%20Farah%20Warsame%2C%20regarding%20Amina%20Farah%20(FS-2025-0201)" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-fixed/60 text-on-primary-fixed hover:bg-primary-fixed font-label-sm text-label-sm" title="WhatsApp Guardian"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp</span></a><button class="text-primary dark:text-inverse-primary hover:underline font-label-md text-label-md font-semibold ml-1" type="button">View Profile</button></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right-Side Student Profile Summary Card -->
+<aside class="xl:col-span-4 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline rounded-xl p-6 space-y-6">
+<!-- Profile Header -->
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-3.5">
+<img alt="Student profile avatar" class="w-14 h-14 rounded-full object-cover border-2 border-primary-fixed" data-alt="A clean, warm portrait of an Ethiopian high school student in a neat emerald green and white school uniform, smiling softly in a bright, modern classroom setting. Soft natural lighting, crisp white background tones, matching a modern minimalist academic dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCssWn7wk3U3X_Jy6qCMUUziKohe_5NAJZSVZOMu70koYWOzUfSd-3tMQhb0RQxYdYpidC0qFrZavskJgrGgem0sH64mWkjKq8ATnLzloH0Cmcb_vDG8Vgrl1A8jGEPnxp5R8H6oDt-w2sEMZK3rER4KJrK2cunZONsqNaP3MdjNX2fgr_e45xxTHB1e9V-zrF9Zw1YhsVNXN20SrEyBO6cwu3e5Dpc6Um1pqroyxg">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface" id="profileName">Abdiwahab Hassan</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="profileMeta">ID: FS-2025-0104 • Grade 10 - A</p>
+<span class="inline-flex items-center mt-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed">Active Student</span>
+</div>
+</div>
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low" title="Edit Student" type="button">
+<span class="material-symbols-outlined text-xl">edit</span>
+</button>
+</div>
+<!-- Family Links -->
+<div class="space-y-3 pt-4 border-t border-outline-variant/60 dark:border-outline/60"><div class="flex items-center justify-between"><h4 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Family &amp; Guardian Links</h4><button type="button" onclick="document.getElementById('editContactModal').classList.remove('hidden')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-outline-variant/60 dark:border-outline/60 bg-surface-container-low dark:bg-surface-container/10 text-primary dark:text-inverse-primary hover:bg-surface-container font-label-sm text-label-sm font-semibold transition-colors"><span class="material-symbols-outlined text-base">edit</span><span>Edit Numbers</span></button></div><div class="space-y-2.5"><div class="bg-surface-container-low dark:bg-surface-container/10 rounded-lg p-3 space-y-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Student Phone (Optional)</span><span class="font-body-sm text-body-sm font-medium text-on-surface dark:text-inverse-on-surface">+251 91 555 0104</span></div><div class="flex items-center justify-between pt-1 border-t border-outline-variant/40"><span class="font-semibold text-on-surface dark:text-inverse-on-surface">Hassan Omar</span><span class="font-label-sm text-label-sm text-primary dark:text-inverse-primary">Father (Primary)</span></div><div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5"><span class="material-symbols-outlined text-base">call</span><span>+251 91 555 0142</span></div><div class="flex items-center justify-between pt-1 border-t border-outline-variant/40"><span class="font-semibold text-on-surface dark:text-inverse-on-surface">Halima Farah</span><span class="font-label-sm text-label-sm text-on-surface-variant">Mother / Guardian</span></div><div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5"><span class="material-symbols-outlined text-base">call</span><span>+251 91 555 0188</span></div><div class="flex items-center justify-between pt-1 border-t border-outline-variant/40"><span class="font-label-sm text-label-sm text-on-surface-variant">WhatsApp Number</span><div class="flex items-center gap-1.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">+251</span><span class="font-body-sm text-body-sm font-medium text-on-surface dark:text-inverse-on-surface">+251 91 555 0142</span></div></div></div><div class="grid grid-cols-2 gap-2.5"><a href="tel:+251915550142" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-lg">call</span><span>Call</span></a><a href="https://wa.me/251915550142?text=Hello%20Hassan%20Omar%2C%20regarding%20Abdiwahab%20Hassan%20(FS-2025-0104)." target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-colors"><span class="material-symbols-outlined text-lg">chat</span><span>WhatsApp</span></a></div><p class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant pt-1"><span class="material-symbols-outlined text-base">lock</span><span>Visible to Admin, Cashier (fees) &amp; Assigned Teacher only</span></p></div></div>
+<!-- Academic History -->
+<div class="space-y-3 pt-4 border-t border-outline-variant/60 dark:border-outline/60">
+<h4 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Academic History</h4>
+<div class="space-y-2.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface dark:text-inverse-on-surface font-medium">2024/25 (Grade 10 - A)</span>
+<span class="font-semibold text-primary dark:text-inverse-primary">Avg: 89.4%</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">2023/24 (Grade 9 - A)</span>
+<span class="font-semibold text-on-surface dark:text-inverse-on-surface">Avg: 87.1%</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">2022/23 (Grade 8 - B)</span>
+<span class="font-semibold text-on-surface dark:text-inverse-on-surface">Avg: 85.0%</span>
+</div>
+</div>
+</div>
+<!-- Transfer & Withdrawal History Log -->
+<div class="space-y-3 pt-4 border-t border-outline-variant/60 dark:border-outline/60">
+<h4 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Transfer &amp; Withdrawal Log</h4>
+<div class="space-y-3">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-base text-primary mt-0.5">check_circle</span>
+<div>
+<p class="font-body-sm text-body-sm font-medium text-on-surface dark:text-inverse-on-surface">Promoted to Grade 10 - A</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Sep 12, 2024 • Morning Shift</p>
+</div>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-base text-on-surface-variant mt-0.5">swap_horiz</span>
+<div>
+<p class="font-body-sm text-body-sm font-medium text-on-surface dark:text-inverse-on-surface">Enrolled at Fatuga School (Jigjiga)</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Sep 05, 2022 • Transferred from Kebele 04</p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer -->
+<footer class="border-t border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface mt-auto">
+<div class="flex flex-col md:flex-row items-center justify-between w-full max-w-7xl mx-auto px-6 py-8 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface/70">© 2025 Fatuga School Management System. Jigjiga, Ethiopia.</p>
+<div class="flex items-center gap-6 font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface/80">
+<a class="hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">About Us</a>
+<a class="hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Admissions</a>
+<a class="hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Contact</a>
+<a class="hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Privacy Policy</a>
+</div>
+</div>
+</footer>
+</div>
+<!-- Minimal Vanilla JS for Interactive Controls -->
+<script>
+    // Dark Mode Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    });
+
+    // Calendar Toggle (Gregorian / Ethiopian)
+    const calendarToggle = document.getElementById('calendarToggle');
+    const calendarLabel = document.getElementById('calendarLabel');
+    let isEthiopian = false;
+    calendarToggle.addEventListener('click', () => {
+      isEthiopian = !isEthiopian;
+      calendarLabel.textContent = isEthiopian ? 'Ethiopian' : 'Gregorian';
+    });
+
+    // Language Switcher
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.classList.remove('bg-secondary-container', 'text-on-secondary-fixed', 'font-semibold');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-secondary-container', 'text-on-secondary-fixed', 'font-semibold');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Row Selection -> Update Profile Summary Card
+    const rows = document.querySelectorAll('.student-row');
+    const profileName = document.getElementById('profileName');
+    const profileMeta = document.getElementById('profileMeta');
+
+    rows.forEach(row => {
+      row.addEventListener('click', () => {
+        rows.forEach(r => r.classList.remove('bg-primary-fixed/20', 'dark:bg-primary-container/20'));
+        row.classList.add('bg-primary-fixed/20', 'dark:bg-primary-container/20');
+        const name = row.querySelector('td:first-child .font-semibold').textContent;
+        const id = row.dataset.id;
+        const grade = row.querySelector('td:nth-child(3)').textContent;
+        profileName.textContent = name;
+        profileMeta.textContent = `ID: ${id} • ${grade}`;
+      });
+    });
+  </script>
+
+
+
+
+<div id="editContactModal" class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="editContactModalTitle"><div class="w-full max-w-lg bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline rounded-xl shadow-xl overflow-hidden"><div class="px-6 py-4 border-b border-outline-variant dark:border-outline flex items-start justify-between gap-4 bg-surface-container-low/50 dark:bg-surface-container/10"><div><h3 id="editContactModalTitle" class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface">Edit Student Contact Numbers</h3><p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Abdiwahab Hassan • FS-2025-0104</p></div><button type="button" onclick="document.getElementById('editContactModal').classList.add('hidden')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" aria-label="Close modal"><span class="material-symbols-outlined text-xl">close</span></button></div><form class="p-6 space-y-4" onsubmit="event.preventDefault(); document.getElementById('editContactModal').classList.add('hidden');"><div class="space-y-1.5"><label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold">Student Phone (Optional)</label><div class="flex gap-2"><select class="h-10 px-2.5 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"><option value="+251" selected="">+251 (ET)</option><option value="+252">+252 (SO)</option><option value="+254">+254 (KE)</option><option value="+971">+971 (AE)</option><option value="+1">+1 (US)</option><option value="+44">+44 (UK)</option><option value="other">Other</option></select><input type="tel" value="91 555 0104" placeholder="91 555 0104" class="flex-1 h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></div></div><div class="space-y-1.5"><label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold">Father Name &amp; Phone</label><div class="space-y-2"><input type="text" value="Hassan Omar" placeholder="Father's full name" class="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"><div class="flex gap-2"><select class="h-10 px-2.5 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"><option value="+251" selected="">+251 (ET)</option><option value="+252">+252 (SO)</option><option value="+254">+254 (KE)</option><option value="+971">+971 (AE)</option><option value="+1">+1 (US)</option><option value="+44">+44 (UK)</option><option value="other">Other</option></select><input type="tel" value="91 555 0142" placeholder="91 555 0142" class="flex-1 h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></div></div></div><div class="space-y-1.5"><label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold">Mother / Guardian Phone</label><div class="flex gap-2"><select class="h-10 px-2.5 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"><option value="+251" selected="">+251 (ET)</option><option value="+252">+252 (SO)</option><option value="+254">+254 (KE)</option><option value="+971">+971 (AE)</option><option value="+1">+1 (US)</option><option value="+44">+44 (UK)</option><option value="other">Other</option></select><input type="tel" value="91 555 0188" placeholder="91 555 0188" class="flex-1 h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></div></div><div class="space-y-1.5"><label class="block font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold">WhatsApp Number</label><div class="flex gap-2"><select class="h-10 px-2.5 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"><option value="+251" selected="">+251 (ET)</option><option value="+252">+252 (SO)</option><option value="+254">+254 (KE)</option><option value="+971">+971 (AE)</option><option value="+1">+1 (US)</option><option value="+44">+44 (UK)</option><option value="other">Other</option></select><input type="tel" value="91 555 0142" placeholder="91 555 0142" class="flex-1 h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface/60 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container"></div><p class="font-label-sm text-label-sm text-on-surface-variant">Used for wa.me/ receipt &amp; fee reminders</p></div><div class="flex items-center gap-2 pt-2 font-label-sm text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-base text-secondary">lock</span><span>Visible only to Admin, Cashier (fees), and assigned Teacher.</span></div><div class="pt-4 border-t border-outline-variant/60 dark:border-outline/60 flex items-center justify-end gap-3"><button type="button" onclick="document.getElementById('editContactModal').classList.add('hidden')" class="px-4 py-2 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors">Cancel</button><button type="submit" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors active:scale-95">Save Contact Numbers</button></div></form></div></div></body></html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fatuga School — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#904d00",
+            "on-background": "#0b1c30",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-container": "#663500",
+            "primary-fixed": "#b1f2be",
+            "surface": "#f8f9ff",
+            "primary-container": "#14532d",
+            "on-surface-variant": "#404941",
+            "inverse-surface": "#213145",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#96d5a3",
+            "surface-tint": "#2e6a41",
+            "error": "#ba1a1a",
+            "secondary-container": "#fe932c",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#00210d",
+            "on-tertiary-fixed": "#3c0613",
+            "outline-variant": "#c0c9be",
+            "on-tertiary-fixed-variant": "#73323d",
+            "surface-container-highest": "#d3e4fe",
+            "outline": "#717970",
+            "secondary-fixed-dim": "#ffb77d",
+            "surface-variant": "#d3e4fe",
+            "secondary-fixed": "#ffdcc3",
+            "tertiary-fixed": "#ffd9dc",
+            "tertiary-fixed-dim": "#ffb2bb",
+            "primary": "#003b1b",
+            "on-error": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "background": "#f8f9ff",
+            "on-primary-fixed-variant": "#12512c",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#6e3900",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#591d28",
+            "surface-container-low": "#eff4ff",
+            "surface-container": "#e5eeff",
+            "primary-fixed-dim": "#96d5a3",
+            "tertiary-container": "#75333e",
+            "on-tertiary-container": "#f79eaa",
+            "error-container": "#ffdad6",
+            "surface-dim": "#cbdbf5",
+            "on-primary-container": "#87c695",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed": "#2f1500"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "title-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface font-body-md text-body-md antialiased min-h-screen flex">
+<aside class="docked left-0 top-0 h-screen w-64 border-r border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface hidden lg:flex flex-col justify-between px-4 py-6 sticky shrink-0 z-30">
+<div class="space-y-6">
+<div class="flex items-center gap-3 px-2">
+<img alt="Fatuga School Crest" class="w-10 h-10 rounded-lg object-cover border border-outline-variant dark:border-outline" data-alt="A clean, modern academic school crest for Fatuga School featuring a stylized book and emerald green laurel leaves on a crisp white background, flat minimalist corporate vector style with subtle warm gold accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI6EemCHCADrg-15XwVO-I7i3kUaLB4EoSEjvIl15CNalrmZlLnsntkLR6qQJB1XY60pAobJaGMpbaTVgdmEAys4pyUVaEnXi-EbDKEO7Hs01SS0FfE21_TkEGNI9vf2DGLIKah6cSFGGG0vMnSH7LD1bWFlMdjKXtWtYr1_GpDNcN4bcjnFRVRKXua6VPjKYMhLwGiL_yc5J1eLbgJbpQTERMDEsUpZLI2golJiM"/>
+<div>
+<div class="font-title-lg text-title-lg text-primary dark:text-inverse-primary">Fatuga School</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface">Jigjiga Campus</div>
+</div>
+</div>
+<nav aria-label="Main Navigation" class="space-y-1.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed/40 dark:bg-primary-container text-primary dark:text-inverse-primary font-bold active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-lg text-label-lg">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="font-label-lg text-label-lg">Students &amp; Academic</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="font-label-lg text-label-lg">Attendance</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-lg text-label-lg">Fee Collection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">campaign</span>
+<span class="font-label-lg text-label-lg">Announcements</span>
+</a>
+</nav>
+</div>
+<div class="space-y-1.5 pt-4 border-t border-outline-variant dark:border-outline">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-primary dark:hover:text-inverse-primary active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-lg text-label-lg">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-error dark:text-tertiary-fixed-dim hover:bg-error-container/40 active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-lg text-label-lg">Logout</span>
+</a>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0">
+<header class="docked full-width sticky top-0 z-40 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex items-center justify-between w-full px-6 py-3 gap-4">
+<div class="flex items-center gap-3 flex-1 max-w-md">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-10 pl-10 pr-4 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-body-md font-body-md text-on-surface dark:text-inverse-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Search students, fees, or notices..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2 sm:gap-3">
+<div aria-label="Language Switcher" class="hidden md:flex items-center bg-surface-container-low dark:bg-surface-container p-1 rounded-full border border-outline-variant dark:border-outline" role="group">
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all" data-lang="EN" type="button">EN</button>
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-primary transition-all" data-lang="SO" type="button">SO</button>
+<button class="lang-btn px-2.5 py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-primary transition-all" data-lang="AR" type="button">AR</button>
+</div>
+<button class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-surface-container hover:border-secondary transition-all active:scale-95" id="calendarToggle" title="Toggle Gregorian / Ethiopian Calendar" type="button">
+<span class="material-symbols-outlined text-secondary text-[18px]">calendar_month</span>
+<div class="text-left leading-tight">
+<div class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface" id="calendarPrimary">May 14, 2025</div>
+<div class="font-label-sm text-label-sm text-secondary" id="calendarSecondary">Ginbot 6, 2017 E.C.</div>
+</div>
+</button>
+<button aria-label="Toggle Light/Dark Mode" class="w-10 h-10 rounded-full flex items-center justify-center border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container hover:bg-surface-container-low text-on-surface-variant hover:text-primary active:scale-95 transition-all" id="themeToggle" type="button">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+<div class="flex items-center gap-2.5 pl-2 border-l border-outline-variant dark:border-outline">
+<img alt="Admin user avatar" class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a friendly East African school administrator in smart business attire, warm natural daylight, clean modern office background, crisp corporate photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMIciWni0MndFwXwsiA1cvCHnqEoMQCGBZVQXRK8t64QR7JzybOsBXem__-p_X0FZaf4TcLoYEcDS_mnNx18BNiVzBYo5ZJ6wFD7Y9kMsjO4be3x9Z_Fpl1cifqaHPUFjjr3USdF1GztO1p6d_mjal3HZxLO8YQa5XvLJrdUoIdmaiDHOwUq4L5AhZoJl-OF6wDjY8AK_Fm1a0zNueeufiRMhzHw4nyYcq9c2oWkM"/>
+<div class="hidden xl:block">
+<div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Abdiwahab Omar</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface">Principal Admin</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface">Admin Dashboard</h1>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-inverse-on-surface">Overview of Fatuga School daily operations, attendance, and finance.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-surface-container text-on-surface dark:text-inverse-on-surface font-label-lg text-label-lg hover:bg-surface-container-low active:scale-95 transition-all flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export Report</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>New Admission</span>
+</button>
+</div>
+</div>
+<section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<div class="bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface">Total Students</span>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">school</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface">1,248</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed font-label-sm text-label-sm">+4.2%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">vs last term</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface">Today's Attendance</span>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">fact_check</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface">94.2%</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed font-label-sm text-label-sm">1,176 Present</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">72 Absent</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface">Fee Collection</span>
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined">payments</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface">485,200 ETB</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">82% Collected</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">May cycle</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface">Pending Admissions</span>
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined">pending_actions</span>
+</div>
+</div>
+<div>
+<div class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface">18</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">6 Urgent</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Awaiting review</span>
+</div>
+</div>
+</div>
+</section>
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-7 bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">Attendance &amp; Enrollment by Grade</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Daily attendance rate compared to total enrolled capacity</p>
+</div>
+<span class="px-3 py-1 rounded-full bg-surface-container-low text-primary font-label-md text-label-md">Term 2 · 2025</span>
+</div>
+<div class="space-y-4">
+<div class="space-y-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface dark:text-inverse-on-surface">KG 1 – KG 3 (Early Years)</span>
+<span class="text-primary font-bold">96.5% (212 / 220)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 96.5%"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface dark:text-inverse-on-surface">Grades 1 – 4 (Lower Primary)</span>
+<span class="text-primary font-bold">95.1% (342 / 360)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 95.1%"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface dark:text-inverse-on-surface">Grades 5 – 8 (Upper Primary)</span>
+<span class="text-primary font-bold">93.4% (336 / 360)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 93.4%"></div>
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between font-label-md text-label-md">
+<span class="text-on-surface dark:text-inverse-on-surface">Grades 9 – 12 (Secondary)</span>
+<span class="text-secondary font-bold">92.8% (286 / 308)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 92.8%"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">Pending Approvals</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">4 Actionable</span>
+</div>
+<div class="divide-y divide-outline-variant dark:divide-outline">
+<div class="py-3 flex items-center justify-between gap-3 approval-row">
+<div>
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Hodan Farah · Grade 4</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">New Student Admission · Docs verified</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="approve-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary active:scale-95 transition-all" type="button">Approve</button>
+</div>
+</div>
+<div class="py-3 flex items-center justify-between gap-3 approval-row">
+<div>
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Science Lab Supplies</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Expense Request · 18,500 ETB</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="approve-btn px-3 py-1.5 rounded-lg border border-outline-variant text-on-surface dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container-low active:scale-95 transition-all" type="button">Review</button>
+</div>
+</div>
+<div class="py-3 flex items-center justify-between gap-3 approval-row">
+<div>
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Yusuf Aden · Grade 9</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Transfer Admission · Transcripts ready</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="approve-btn px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary active:scale-95 transition-all" type="button">Approve</button>
+</div>
+</div>
+<div class="py-3 flex items-center justify-between gap-3 approval-row">
+<div>
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Bus Maintenance #04</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Expense Request · 9,200 ETB</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="approve-btn px-3 py-1.5 rounded-lg border border-outline-variant text-on-surface dark:text-inverse-on-surface font-label-md text-label-md hover:bg-surface-container-low active:scale-95 transition-all" type="button">Review</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-7 bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6">
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">Recent School Announcements</h2>
+<a class="font-label-md text-label-md text-primary hover:underline" href="#">View All</a>
+</div>
+<div class="space-y-3">
+<div class="p-4 rounded-lg bg-surface-container-low dark:bg-inverse-surface border border-outline-variant/60 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary mt-0.5">campaign</span>
+<div>
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Term 2 Parent-Teacher Conference</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Scheduled for Ginbot 12, 2017 E.C. (May 20, 2025) from 8:30 AM to 2:00 PM at the Main Hall.</p>
+</div>
+</div>
+<div class="p-4 rounded-lg bg-surface-container-low dark:bg-inverse-surface border border-outline-variant/60 flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary mt-0.5">payments</span>
+<div>
+<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">May Tuition Fee Reminder</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">SMS reminders sent to 142 parents with outstanding balances for the current monthly cycle.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 bg-surface-container-lowest dark:bg-surface-container border border-outline-variant dark:border-outline rounded-xl p-6">
+<h2 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-4">Quick Actions</h2>
+<div class="grid grid-cols-2 gap-3">
+<button class="p-4 rounded-xl border border-outline-variant dark:border-outline hover:border-primary hover:bg-surface-container-low text-left transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-primary mb-2 block">how_to_reg</span>
+<div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Mark Attendance</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Daily class roll</div>
+</button>
+<button class="p-4 rounded-xl border border-outline-variant dark:border-outline hover:border-primary hover:bg-surface-container-low text-left transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-secondary mb-2 block">receipt_long</span>
+<div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Record Payment</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Issue ETB receipt</div>
+</button>
+<button class="p-4 rounded-xl border border-outline-variant dark:border-outline hover:border-primary hover:bg-surface-container-low text-left transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-primary mb-2 block">send</span>
+<div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Send Notice</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">SMS &amp; Portal</div>
+</button>
+<button class="p-4 rounded-xl border border-outline-variant dark:border-outline hover:border-primary hover:bg-surface-container-low text-left transition-all active:scale-95" type="button">
+<span class="material-symbols-outlined text-primary mb-2 block">assignment</span>
+<div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Grade Reports</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Term transcripts</div>
+</button>
+</div>
+</div>
+</section>
+</main>
+<footer class="docked full-width bottom border-t border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface mt-auto">
+<div class="flex flex-col md:flex-row items-center justify-between w-full max-w-7xl mx-auto px-6 py-6 gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-inverse-on-surface">© 2025 Fatuga School Management System. Jigjiga, Ethiopia.</p>
+<div class="flex items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">About Us</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Admissions</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Contact</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">Privacy Policy</a>
+</div>
+</div>
+</footer>
+</div>
+<script>
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const icon = themeToggle.querySelector('.material-symbols-outlined');
+      icon.textContent = document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+    });
+
+    const langBtns = document.querySelectorAll('.lang-btn');
+    langBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        langBtns.forEach(b => {
+          b.classList.remove('bg-primary-container', 'text-on-primary');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-primary-container', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    const calendarToggle = document.getElementById('calendarToggle');
+    const calendarPrimary = document.getElementById('calendarPrimary');
+    const calendarSecondary = document.getElementById('calendarSecondary');
+    let isEthiopianPrimary = false;
+    calendarToggle.addEventListener('click', () => {
+      isEthiopianPrimary = !isEthiopianPrimary;
+      if (isEthiopianPrimary) {
+        calendarPrimary.textContent = 'Ginbot 6, 2017 E.C.';
+        calendarSecondary.textContent = 'May 14, 2025';
+      } else {
+        calendarPrimary.textContent = 'May 14, 2025';
+        calendarSecondary.textContent = 'Ginbot 6, 2017 E.C.';
+      }
+    });
+
+    document.querySelectorAll('.approve-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.textContent = 'Done';
+        btn.classList.remove('bg-primary-container', 'text-on-primary', 'border', 'border-outline-variant');
+        btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed');
+        btn.disabled = true;
+      });
+    });
+  </script>
+</body></html>
