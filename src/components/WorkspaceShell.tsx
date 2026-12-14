@@ -1,23 +1,27 @@
 import React, { useState } from 'react';
 import { useSchool } from '../context/SchoolContext';
-import { ASSETS, ROLE_META } from '../data/seedData';
-import { AppRoute, UserRole } from '../types/school';
+import { ASSETS, POSITION_META } from '../data/seedData';
+import { AppRoute, UserPosition } from '../types/school';
 import { UI_COPY } from '../utils/i18n';
 
 interface NavItem {
   route: AppRoute;
   label: string;
   icon: string;
-  roles: UserRole[];
+  positions: UserPosition[];
 }
 
 export default function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const {
     route,
     setRoute,
-    role,
-    switchRoleInWorkspace,
+    position,
+    assignedClassId,
+    classes,
+    userAccount,
     logout,
+    refreshWorkspace,
+    firebaseUser,
     lang,
     setLang,
     calendar,
@@ -27,63 +31,77 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
     globalSearch,
     setGlobalSearch,
     toastMessage,
+    toastType,
+    credentialModalData,
+    dismissCredentialModal,
+    showToast,
   } = useSchool();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const t = UI_COPY[lang];
-  const profile = ROLE_META[role];
+  const profile = POSITION_META[position];
+  const assignedClass = classes.find((c) => c.id === assignedClassId);
 
   const navItems: NavItem[] = [
     {
       route: 'dashboard',
-      label: t.navDashboard,
-      icon: 'dashboard',
-      roles: ['Admin', 'Cashier', 'Teacher', 'Parent', 'Student'],
+      label: position === 'student' ? 'My Status' : t.navDashboard,
+      icon: position === 'student' ? 'badge' : 'dashboard',
+      positions: ['admin', 'finance', 'teacher', 'student', 'parent'],
     },
     {
       route: 'students',
-      label: t.navStudents,
+      label: position === 'teacher' ? 'My Class Students' : 'Users, Classes & Students',
       icon: 'school',
-      roles: ['Admin', 'Cashier', 'Teacher'],
+      positions: ['admin', 'teacher'],
     },
     {
       route: 'attendance',
       label: t.navAttendance,
       icon: 'fact_check',
-      roles: ['Admin', 'Teacher', 'Parent', 'Student'],
+      positions: ['admin', 'teacher', 'parent'],
     },
     {
       route: 'exams',
       label: t.navExams,
       icon: 'assignment',
-      roles: ['Admin', 'Teacher', 'Parent', 'Student'],
+      positions: ['admin', 'teacher', 'parent'],
     },
     {
       route: 'fees',
-      label: t.navFees,
+      label: position === 'admin' ? 'Fee Records (Read-Only)' : t.navFees,
       icon: 'payments',
-      roles: ['Admin', 'Cashier', 'Parent'],
+      positions: ['admin', 'finance', 'parent'],
     },
     {
       route: 'reports',
-      label: t.navReports,
+      label: position === 'finance' ? 'Financial Analytics' : t.navReports,
       icon: 'bar_chart',
-      roles: ['Admin', 'Cashier'],
+      positions: ['admin', 'finance'],
     },
     {
       route: 'announcements',
       label: t.navAnnouncements,
       icon: 'campaign',
-      roles: ['Admin', 'Cashier', 'Teacher', 'Parent', 'Student'],
+      positions: ['admin', 'finance', 'teacher', 'student', 'parent'],
     },
   ];
 
-  const visibleNav = navItems.filter((item) => item.roles.includes(role));
+  const visibleNav = navItems.filter((item) => item.positions.includes(position));
+
+  const copyCredentials = () => {
+    if (!credentialModalData) return;
+    const text = `Fatuga School Student Login\nStudent: ${credentialModalData.studentName} (${credentialModalData.studentId})\nClass: ${credentialModalData.classLabel}\nUsername: ${credentialModalData.username}\nPassword: ${credentialModalData.password}`;
+    navigator.clipboard?.writeText(text).then(
+      () => showToast('Student username & password copied to clipboard.'),
+      () => showToast(`Username: ${credentialModalData.username} | Password: ${credentialModalData.password}`)
+    );
+  };
 
   const renderSidebarContent = () => (
     <>
-      <div className="space-y-6">
+      <div className="space-y-5">
         {/* Brand Header */}
         <button
           type="button"
@@ -107,6 +125,28 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
             </div>
           </div>
         </button>
+
+        {/* Position Badge Card */}
+        <div className="px-3 py-2.5 rounded-xl bg-surface-container-low dark:bg-inverse-surface border border-outline-variant dark:border-outline space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant dark:text-inverse-on-surface/70">
+              Position
+            </span>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${profile.badgeClass}`}
+            >
+              {profile.label}
+            </span>
+          </div>
+          <div className="text-xs font-semibold text-on-surface dark:text-inverse-on-surface truncate">
+            {profile.title}
+          </div>
+          {(position === 'teacher' || position === 'student') && (
+            <div className="text-[11px] font-medium text-primary dark:text-inverse-primary truncate">
+              Class: {assignedClass ? assignedClass.name : assignedClassId}
+            </div>
+          )}
+        </div>
 
         {/* Primary Navigation */}
         <nav aria-label="Main Navigation" className="space-y-1">
@@ -172,7 +212,9 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
 
         <button
           type="button"
-          onClick={logout}
+          onClick={() => {
+            void logout();
+          }}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-error dark:text-tertiary-fixed-dim hover:bg-error-container/40 transition-all duration-150"
         >
           <span className="material-symbols-outlined text-[20px]">logout</span>
@@ -225,13 +267,13 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
                   type="text"
                   value={globalSearch}
                   onChange={(e) => setGlobalSearch(e.target.value)}
-                  placeholder="Search students, receipts, or notices..."
+                  placeholder="Search visible records..."
                   className="w-full h-10 pl-10 pr-4 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-sm text-on-surface dark:text-inverse-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
 
-            {/* Right Utility Controls & User Profile */}
+            {/* Right Utility Controls & Account Chip */}
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Language Switcher */}
               <div
@@ -287,24 +329,34 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
                 </span>
               </button>
 
-              {/* Role Profile & Quick Role Switcher */}
+              {/* Position Badge + Authenticated Account Menu */}
               <div className="relative pl-2 border-l border-outline-variant dark:border-outline">
                 <button
                   type="button"
-                  onClick={() => setRoleMenuOpen((o) => !o)}
+                  onClick={() => setAccountMenuOpen((o) => !o)}
                   className="flex items-center gap-2.5 text-left rounded-lg p-1 hover:bg-surface-container-low dark:hover:bg-inverse-surface transition-colors"
                 >
                   <img
-                    alt={profile.displayName}
+                    alt={userAccount?.displayName || firebaseUser?.displayName || profile.title}
                     className="w-9 h-9 rounded-full object-cover border border-outline-variant dark:border-outline"
-                    src={profile.avatar}
+                    src={firebaseUser?.photoURL || profile.avatar}
+                    referrerPolicy="no-referrer"
                   />
                   <div className="hidden xl:block">
-                    <div className="text-sm font-medium text-on-surface dark:text-inverse-on-surface leading-tight">
-                      {profile.displayName}
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-on-surface dark:text-inverse-on-surface leading-tight">
+                        {userAccount?.displayName || firebaseUser?.displayName || profile.title}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${profile.badgeClass}`}
+                      >
+                        {profile.label}
+                      </span>
                     </div>
                     <div className="text-xs text-on-surface-variant dark:text-inverse-on-surface/75 leading-tight">
-                      {profile.title}
+                      {position === 'student'
+                        ? userAccount?.studentId
+                        : firebaseUser?.email}
                     </div>
                   </div>
                   <span className="material-symbols-outlined text-[18px] text-on-surface-variant hidden sm:inline">
@@ -312,47 +364,70 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
                   </span>
                 </button>
 
-                {roleMenuOpen && (
+                {accountMenuOpen && (
                   <>
                     <div
                       className="fixed inset-0 z-40"
-                      onClick={() => setRoleMenuOpen(false)}
+                      onClick={() => setAccountMenuOpen(false)}
                     />
-                    <div className="absolute right-0 mt-2 w-60 rounded-xl bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline shadow-lg p-2 z-50">
-                      <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant dark:text-inverse-on-surface/60">
-                        Switch Workspace Role
-                      </div>
-                      {(['Admin', 'Cashier', 'Teacher', 'Parent', 'Student'] as UserRole[]).map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => {
-                            switchRoleInWorkspace(r);
-                            setRoleMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
-                            role === r
-                              ? 'bg-primary-fixed/40 dark:bg-primary-container text-primary dark:text-inverse-primary font-semibold'
-                              : 'hover:bg-surface-container-low dark:hover:bg-inverse-surface text-on-surface dark:text-inverse-on-surface'
-                          }`}
-                        >
-                          <span>{r}</span>
-                          <span className="text-xs text-on-surface-variant dark:text-inverse-on-surface/70">
-                            {ROLE_META[r].displayName.split(' ')[0]}
+                    <div className="absolute right-0 mt-2 w-72 rounded-xl bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline shadow-lg p-3 z-50 space-y-2">
+                      <div className="px-3 py-2.5 rounded-lg bg-surface-container-low dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold truncate">
+                            {userAccount?.displayName || firebaseUser?.displayName || 'Account'}
                           </span>
-                        </button>
-                      ))}
-                      <div className="my-1 border-t border-outline-variant dark:border-outline" />
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${profile.badgeClass}`}
+                          >
+                            {profile.label}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-on-surface-variant dark:text-inverse-on-surface/75 truncate">
+                          {position === 'student' ? userAccount?.studentId : firebaseUser?.email}
+                        </div>
+                        {position === 'teacher' && assignedClass && (
+                          <div className="text-[11px] font-medium text-primary dark:text-inverse-primary">
+                            Assigned Class: {assignedClass.name}
+                          </div>
+                        )}
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => {
-                          setRoleMenuOpen(false);
-                          logout();
+                          setAccountMenuOpen(false);
+                          void refreshWorkspace();
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-surface-container-low dark:hover:bg-inverse-surface transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[18px] text-primary">sync</span>
+                        <span>Sync Firestore Records</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          setRoute('settings');
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-surface-container-low dark:hover:bg-inverse-surface transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">settings</span>
+                        <span>Preferences &amp; Account</span>
+                      </button>
+
+                      <div className="my-1 border-t border-outline-variant dark:border-outline" />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          void logout();
                         }}
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-error hover:bg-error-container/40 transition-colors"
                       >
                         <span className="material-symbols-outlined text-[18px]">logout</span>
-                        <span>Sign Out / Role Screen</span>
+                        <span>Sign Out</span>
                       </button>
                     </div>
                   </>
@@ -379,14 +454,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
                 onClick={() => setRoute('landing')}
                 className="text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors"
               >
-                About Us
-              </button>
-              <button
-                type="button"
-                onClick={() => setRoute('landing')}
-                className="text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors"
-              >
-                Admissions
+                Public Landing
               </button>
               <button
                 type="button"
@@ -400,20 +468,104 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
                 onClick={() => setRoute('settings')}
                 className="text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors"
               >
-                Campus Settings
+                Settings
               </button>
             </div>
           </div>
         </footer>
       </div>
 
+      {/* One-Time Student Credentials Modal (Password is NEVER stored in Firestore) */}
+      {credentialModalData && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-on-surface/50 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 bg-primary-container text-on-primary flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-outlined">key</span>
+                <h3 className="font-display text-lg font-semibold">
+                  {credentialModalData.isReset
+                    ? 'New Student Login Credentials'
+                    : 'Student Login Created'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={dismissCredentialModal}
+                className="p-1 rounded-lg hover:bg-on-primary/15"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="p-3 rounded-lg bg-secondary-fixed/50 text-on-secondary-fixed text-xs leading-relaxed border border-secondary/20">
+                <strong>Save or share this password now.</strong> For security, passwords are NOT saved in Firestore and cannot be viewed again after closing this window.
+              </div>
+
+              <div className="p-4 rounded-xl bg-surface-container-low dark:bg-inverse-surface border border-outline-variant dark:border-outline space-y-2.5 text-sm tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-on-surface-variant">Student</span>
+                  <span className="font-semibold">
+                    {credentialModalData.studentName} ({credentialModalData.studentId})
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-on-surface-variant">Class</span>
+                  <span className="font-medium">{credentialModalData.classLabel}</span>
+                </div>
+                <div className="pt-2 border-t border-outline-variant/60 flex items-center justify-between gap-2">
+                  <span className="text-xs text-on-surface-variant">Username</span>
+                  <span className="font-mono font-bold text-primary dark:text-inverse-primary select-all">
+                    {credentialModalData.username}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-on-surface-variant">6-Digit Password</span>
+                  <span className="font-mono text-base font-bold text-secondary dark:text-secondary-fixed-dim select-all">
+                    {credentialModalData.password}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={copyCredentials}
+                  className="flex-1 h-10 rounded-lg border border-outline-variant dark:border-outline hover:bg-surface-container-low text-sm font-semibold flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[18px]">content_copy</span>
+                  <span>Copy Credentials</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissCredentialModal}
+                  className="flex-1 h-10 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-sm font-semibold"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Live Toast Feedback */}
       {toastMessage && (
         <div
           role="status"
-          className="no-print fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-primary-container text-on-primary shadow-lg text-sm font-medium"
+          className={`no-print fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${
+            toastType === 'error'
+              ? 'bg-error text-on-error'
+              : 'bg-primary-container text-on-primary'
+          }`}
         >
-          <span className="material-symbols-outlined text-[20px]">check_circle</span>
+          <span className="material-symbols-outlined text-[20px]">
+            {toastType === 'error' ? 'error' : 'check_circle'}
+          </span>
           <span>{toastMessage}</span>
         </div>
       )}

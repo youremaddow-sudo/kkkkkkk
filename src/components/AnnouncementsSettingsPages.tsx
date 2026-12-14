@@ -1,47 +1,63 @@
 import React, { useState } from 'react';
 import { useSchool } from '../context/SchoolContext';
-import { ROLE_META } from '../data/seedData';
-import { UserRole } from '../types/school';
+import { POSITION_META } from '../data/seedData';
 
 export function AnnouncementsPage() {
-  const { role, calendar, announcements, addAnnouncement, globalSearch } = useSchool();
+  const { position, calendar, announcements, addAnnouncement, globalSearch } = useSchool();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<'Academic' | 'Finance' | 'Campus'>('Academic');
   const [audience, setAudience] = useState('All Parents & Teachers');
   const [sendSms, setSendSms] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  const canPublish = role === 'Admin' || role === 'Teacher' || role === 'Cashier';
+  const canPublish = position === 'admin' || position === 'finance' || position === 'teacher';
   const q = globalSearch.trim().toLowerCase();
   const visible = announcements.filter(
     (a) => !q || a.title.toLowerCase().includes(q) || a.body.toLowerCase().includes(q)
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
-    addAnnouncement({
-      title: title.trim(),
-      body: body.trim(),
-      category,
-      audience,
-      channels: sendSms ? ['Portal', 'SMS'] : ['Portal'],
-    });
-    setTitle('');
-    setBody('');
+    if (!title.trim() || !body.trim() || !canPublish) return;
+    setSubmitting(true);
+    try {
+      await addAnnouncement({
+        title: title.trim(),
+        body: body.trim(),
+        category,
+        audience,
+        channels: sendSms ? ['Portal', 'SMS'] : ['Portal'],
+      });
+      setTitle('');
+      setBody('');
+    } catch {
+      // SchoolContext toast handles errors
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[28px] leading-[36px] font-bold">School Announcements &amp; SMS Notices</h1>
-        <p className="text-sm text-on-surface-variant dark:text-inverse-on-surface/75 mt-1">
-          Broadcast official updates to Jigjiga Campus families, teachers, and students.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[28px] leading-[36px] font-bold">
+            School Announcements &amp; SMS Notices
+          </h1>
+          <p className="text-sm text-on-surface-variant dark:text-inverse-on-surface/75 mt-1">
+            Broadcast official updates to Jigjiga Campus families, teachers, and staff.
+          </p>
+        </div>
+        <span
+          className={`self-start px-3 py-1 rounded-full text-xs font-bold border ${POSITION_META[position].badgeClass}`}
+        >
+          {POSITION_META[position].badgeText}
+        </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-4">
+        <div className={`${canPublish ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-4`}>
           {visible.map((ann) => (
             <article
               key={ann.id}
@@ -127,10 +143,11 @@ export function AnnouncementsPage() {
               </label>
               <button
                 type="submit"
-                className="w-full h-10 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-sm font-medium flex items-center justify-center gap-2"
+                disabled={submitting}
+                className="w-full h-10 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <span className="material-symbols-outlined text-[18px]">send</span>
-                <span>Publish Announcement</span>
+                <span>{submitting ? 'Publishing...' : 'Publish Announcement'}</span>
               </button>
             </form>
           </section>
@@ -142,23 +159,31 @@ export function AnnouncementsPage() {
 
 export function SettingsPage() {
   const {
-    role,
-    switchRoleInWorkspace,
+    position,
+    assignedClassId,
+    classes,
+    firebaseUser,
+    userAccount,
     lang,
     setLang,
     calendar,
     toggleCalendar,
     darkMode,
     toggleDarkMode,
-    resetDemoData,
+    refreshWorkspace,
   } = useSchool();
+
+  const meta = POSITION_META[position];
+  const assignedClass = classes.find((c) => c.id === assignedClassId);
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="font-display text-[28px] leading-[36px] font-bold">Campus &amp; Workspace Settings</h1>
+        <h1 className="font-display text-[28px] leading-[36px] font-bold">
+          Preferences &amp; Account Security
+        </h1>
         <p className="text-sm text-on-surface-variant dark:text-inverse-on-surface/75 mt-1">
-          Configure localization, dual Ethiopian/Gregorian calendar display, theme, and demo role access.
+          Configure language, dual Ethiopian/Gregorian calendar display, theme, and verify your assigned campus position.
         </p>
       </div>
 
@@ -217,39 +242,53 @@ export function SettingsPage() {
 
       <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h2 className="font-display text-lg font-semibold">Demo Role Switcher</h2>
-            <p className="text-xs text-on-surface-variant dark:text-inverse-on-surface/75">
-              Preview workspace permissions as any Fatuga School role.
-            </p>
+          <div className="flex items-center gap-3">
+            <h2 className="font-display text-lg font-semibold">Verified Campus Position</h2>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}`}>
+              {meta.badgeText}
+            </span>
           </div>
           <button
             type="button"
-            onClick={resetDemoData}
-            className="px-4 py-2 rounded-lg border border-outline-variant dark:border-outline text-xs font-semibold hover:bg-error-container/40 hover:text-error"
+            onClick={() => void refreshWorkspace()}
+            className="px-4 py-2 rounded-lg border border-outline-variant dark:border-outline text-xs font-semibold hover:bg-surface-container-low dark:hover:bg-inverse-surface flex items-center gap-1.5"
           >
-            Reset Demo Data
+            <span className="material-symbols-outlined text-[16px]">refresh</span>
+            <span>Re-sync Access</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-          {(['Admin', 'Cashier', 'Teacher', 'Parent', 'Student'] as UserRole[]).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => switchRoleInWorkspace(r)}
-              className={`p-3 rounded-lg border text-left transition-all ${
-                role === r
-                  ? 'border-primary-container bg-primary-fixed/30 dark:bg-primary-container/30'
-                  : 'border-outline-variant dark:border-outline hover:bg-surface-container-low dark:hover:bg-inverse-surface'
-              }`}
-            >
-              <div className="text-sm font-semibold">{r}</div>
-              <div className="text-[11px] text-on-surface-variant dark:text-inverse-on-surface/75 truncate">
-                {ROLE_META[r].displayName}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div className="p-4 rounded-xl bg-surface-container-low dark:bg-inverse-surface space-y-1">
+            <div className="text-xs text-on-surface-variant dark:text-inverse-on-surface/70">
+              {position === 'student' ? 'Student Portal Account' : 'Google Account'}
+            </div>
+            <div className="font-semibold">{firebaseUser?.displayName || userAccount?.displayName}</div>
+            <div className="text-xs text-on-surface-variant dark:text-inverse-on-surface/75 font-mono">
+              {position === 'student'
+                ? `Username: ${userAccount?.email || firebaseUser?.email?.split('@')[0]}`
+                : firebaseUser?.email}
+            </div>
+          </div>
+          <div className="p-4 rounded-xl bg-surface-container-low dark:bg-inverse-surface space-y-1">
+            <div className="text-xs text-on-surface-variant dark:text-inverse-on-surface/70">
+              Firebase UID &amp; Enforcement
+            </div>
+            <div className="font-mono text-xs font-semibold break-all">{firebaseUser?.uid}</div>
+            {position === 'teacher' && (
+              <div className="text-xs font-medium text-primary dark:text-inverse-primary pt-1">
+                Scoped Class: {assignedClass ? `${assignedClass.name} (${assignedClass.id})` : assignedClassId}
               </div>
-            </button>
-          ))}
+            )}
+            {position === 'student' && userAccount?.studentId && (
+              <div className="text-xs font-medium text-primary dark:text-inverse-primary pt-1">
+                Linked Student ID: {userAccount.studentId}
+              </div>
+            )}
+            <div className="text-[11px] text-on-surface-variant dark:text-inverse-on-surface/70 pt-1">
+              {meta.desc}
+            </div>
+          </div>
         </div>
       </section>
     </div>

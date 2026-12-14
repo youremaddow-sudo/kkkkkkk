@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { useSchool } from '../context/SchoolContext';
+import { POSITION_META } from '../data/seedData';
 
 type ReportTab = 'income' | 'enrollment' | 'attendance' | 'exams';
 
 export default function ReportsAnalyticsPage() {
   const {
+    position,
     calendar,
     students,
+    feeAccounts,
     receipts,
     attendance,
     examMarks,
@@ -14,56 +17,132 @@ export default function ReportsAnalyticsPage() {
     showToast,
   } = useSchool();
 
+  const isFinance = position === 'finance';
   const [activeTab, setActiveTab] = useState<ReportTab>('income');
   const [year, setYear] = useState('2024/25');
   const [term, setTerm] = useState('Term 2');
-  const [gradeFilter, setGradeFilter] = useState('All Grades');
+  const [gradeFilter, setGradeFilter] = useState('');
+  const [sectionFilter, setSectionFilter] = useState('');
+  const [nameSearch, setNameSearch] = useState('');
   const [granularity, setGranularity] = useState<'weekly' | 'monthly'>('monthly');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Paid' | 'Partially Paid' | 'Unpaid'>('All');
 
-  const query = globalSearch.trim().toLowerCase();
+  const query = (nameSearch || globalSearch).trim().toLowerCase();
+  const effectiveTab: ReportTab = isFinance ? 'income' : activeTab;
 
-  // Compute totals anchored to baseline
-  const extraCollected = receipts
+  const availableGrades = useMemo(() => {
+    const set = new Set<string>();
+    for (const f of feeAccounts) {
+      const g = f.gradeSection.split(' - ')[0]?.trim();
+      if (g) set.add(g);
+    }
+    return Array.from(set).sort((a, b) => {
+      const na = Number(a.match(/\d+/)?.[0] || 99);
+      const nb = Number(b.match(/\d+/)?.[0] || 99);
+      return na - nb || a.localeCompare(b);
+    });
+  }, [feeAccounts]);
+
+  const availableSections = useMemo(() => {
+    if (!gradeFilter) return [];
+    const set = new Set<string>();
+    for (const f of feeAccounts) {
+      const [g, sec] = f.gradeSection.split(' - ').map((x) => x.trim());
+      if (g === gradeFilter && sec) set.add(sec);
+    }
+    return Array.from(set).sort();
+  }, [feeAccounts, gradeFilter]);
+
+  const hasGradeAndSection = Boolean(gradeFilter && sectionFilter);
+  const targetGradeSection = hasGradeAndSection ? `${gradeFilter} - ${sectionFilter}` : '';
+
+  const gradeSectionBreakdown = useMemo(() => {
+    const map = new Map<string, { gradeSection: string; grade: string; section: string; billed: number; paid: number; count: number }>();
+    for (const f of feeAccounts) {
+      const [g = 'Other', sec = 'A'] = f.gradeSection.split(' - ').map((x) => x.trim());
+      const prev = map.get(f.gradeSection) || {
+        gradeSection: f.gradeSection,
+        grade: g,
+        section: sec,
+        billed: 0,
+        paid: 0,
+        count: 0,
+      };
+      prev.billed += f.totalBilledEtb;
+      prev.paid += Math.min(f.paidEtb, f.totalBilledEtb);
+      prev.count += 1;
+      map.set(f.gradeSection, prev);
+    }
+    return Array.from(map.values())
+      .map((item) => ({
+        ...item,
+        remaining: Math.max(0, item.billed - item.paid),
+        pct: item.billed > 0 ? Math.min(100, Math.round((item.paid / item.billed) * 100)) : 0,
+      }))
+      .sort((a, b) => a.gradeSection.localeCompare(b.gradeSection));
+  }, [feeAccounts]);
+
+  const totalCollected = receipts
     .filter((r) => r.status !== 'Reversed')
-    .reduce((acc, r) => acc + r.totalPaidEtb, 0) - 6750;
-  const totalCollected = 485200 + Math.max(0, extraCollected);
-  const reversedTotal = receipts
-    .filter((r) => r.status === 'Reversed')
-    .reduce((acc, r) => acc + r.totalPaidEtb, 0) + 3300;
-  const reversedCount = receipts.filter((r) => r.status === 'Reversed').length + 1;
+    .reduce((acc, r) => acc + r.totalPaidEtb, 0);
 
-  const unpaidTotal = Math.max(0, 106500 - Math.max(0, extraCollected));
-  const collectionRate = Math.min(99.5, Number(((totalCollected / (totalCollected + unpaidTotal)) * 100).toFixed(1)));
+  const reversedReceipts = receipts.filter((r) => r.status === 'Reversed');
+  const reversedTotal = reversedReceipts.reduce((acc, r) => acc + r.totalPaidEtb, 0);
 
-  const filteredStudents = useMemo(() => {
-    return students.filter((s) => {
-      if (gradeFilter !== 'All Grades' && s.grade !== gradeFilter) return false;
-      if (statusFilter !== 'All' && s.feeStatus !== statusFilter) return false;
+  const totalBilled = feeAccounts.reduce((acc, f) => acc + f.totalBilledEtb, 0);
+  const totalPaid = feeAccounts.reduce((acc, f) => acc + f.paidEtb, 0);
+  const unpaidTotal = Math.max(0, totalBilled - totalPaid);
+  const unpaidAccountsCount = feeAccounts.filter((f) => f.feeStatus !== 'Paid').length;
+  const collectionRate =
+    totalBilled > 0 ? Number(Math.min(100, (totalPaid / totalBilled) * 100).toFixed(1)) : 0;
+
+  const categoryTotals = useMemo(() => {
+    const map: Record<string, number> = {
+      Tuition: 0,
+      Transport: 0,
+      Registration: 0,
+      Exam: 0,
+    };
+    for (const r of receipts) {
+      if (r.status !== 'Reversed') {
+        map[r.category] = (map[r.category] || 0) + r.totalPaidEtb;
+      }
+    }
+    const maxVal = Math.max(1, totalCollected);
+    return [
+      { label: 'Tuition', amount: map.Tuition, pct: Math.round((map.Tuition / maxVal) * 100), bar: 'bg-primary-container' },
+      { label: 'Transport', amount: map.Transport, pct: Math.round((map.Transport / maxVal) * 100), bar: 'bg-surface-tint' },
+      { label: 'Registration', amount: map.Registration, pct: Math.round((map.Registration / maxVal) * 100), bar: 'bg-secondary-container' },
+      { label: 'Exam Fees', amount: map.Exam, pct: Math.round((map.Exam / maxVal) * 100), bar: 'bg-primary-fixed-dim' },
+    ];
+  }, [receipts, totalCollected]);
+
+  const filteredFeeAccounts = useMemo(() => {
+    if (!hasGradeAndSection) return [];
+    return feeAccounts.filter((f) => {
+      if (f.gradeSection !== targetGradeSection) return false;
+      if (statusFilter !== 'All' && f.feeStatus !== statusFilter) return false;
       if (
         query &&
-        !s.name.toLowerCase().includes(query) &&
-        !s.id.toLowerCase().includes(query) &&
-        !s.grade.toLowerCase().includes(query)
+        !f.studentName.toLowerCase().includes(query) &&
+        !f.studentId.toLowerCase().includes(query)
       ) {
         return false;
       }
       return true;
     });
-  }, [students, gradeFilter, statusFilter, query]);
+  }, [feeAccounts, hasGradeAndSection, targetGradeSection, statusFilter, query]);
 
   const exportCsv = () => {
     const rows = [
-      ['Student Name', 'ID', 'Grade & Section', 'Total Billed (ETB)', 'Paid (ETB)', 'Balance Due (ETB)', 'Last Payment', 'Status'],
-      ...filteredStudents.map((s) => [
-        s.name,
-        s.id,
-        `${s.grade} - ${s.section}`,
-        s.totalBilledEtb,
-        s.paidEtb,
-        Math.max(0, s.totalBilledEtb - s.paidEtb),
-        calendar === 'Ethiopian' ? s.lastPaymentDateEth : s.lastPaymentDate,
-        s.feeStatus,
+      ['Grade & Section', 'Students', 'Billed (ETB)', 'Collected (ETB)', 'Remaining (ETB)', 'Collection %'],
+      ...gradeSectionBreakdown.map((g) => [
+        g.gradeSection,
+        g.count,
+        g.billed,
+        g.paid,
+        g.remaining,
+        `${g.pct}%`,
       ]),
     ];
     const csv = rows.map((r) => r.map((v) => `"${v}"`).join(',')).join('\n');
@@ -71,10 +150,10 @@ export default function ReportsAnalyticsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `fatuga_financial_report_${term.replace(/\s+/g, '_')}.csv`;
+    a.download = `fatuga_grade_section_collection_${term.replace(/\s+/g, '_')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Exported ${filteredStudents.length} financial report rows to CSV.`);
+    showToast(`Exported ${gradeSectionBreakdown.length} grade/section collection summaries to CSV.`);
   };
 
   const cleanDigits = (p: string) => p.replace(/[^0-9]/g, '');
@@ -103,36 +182,50 @@ export default function ReportsAnalyticsPage() {
   ];
 
   const chartPoints = granularity === 'monthly' ? monthlyPoints : weeklyPoints;
-
-  const buildCurvePath = (pts: { x: number; y: number }[]) => {
-    return pts.reduce((acc, pt, i) => {
+  const buildCurvePath = (pts: { x: number; y: number }[]) =>
+    pts.reduce((acc, pt, i) => {
       if (i === 0) return `M ${pt.x} ${pt.y}`;
       const prev = pts[i - 1];
       const midX = (prev.x + pt.x) / 2;
       return `${acc} C ${midX} ${prev.y}, ${midX} ${pt.y}, ${pt.x} ${pt.y}`;
     }, '');
-  };
 
   const linePath = buildCurvePath(chartPoints);
   const areaPath = `${linePath} L ${chartPoints[chartPoints.length - 1].x} 200 L ${chartPoints[0].x} 200 Z`;
+
+  const availableTabs: { id: ReportTab; label: string }[] = isFinance
+    ? [{ id: 'income', label: 'Financial Analytics & Unpaid Fees' }]
+    : [
+        { id: 'income', label: 'Income & Unpaid Fees (Read-Only)' },
+        { id: 'enrollment', label: 'Enrollment' },
+        { id: 'attendance', label: 'Attendance' },
+        { id: 'exams', label: 'Exam Results' },
+      ];
 
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[28px] leading-[36px] font-bold text-on-surface dark:text-inverse-on-surface">
-            Reports &amp; Analytics
-          </h1>
-          <p className="text-sm text-on-surface-variant dark:text-inverse-on-surface/75 mt-1">
-            Financial performance, fee collection breakdown, and outstanding balances for Jigjiga Campus.
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="font-display text-[28px] leading-[36px] font-bold text-on-surface dark:text-inverse-on-surface">
+              {isFinance ? 'Financial Analytics' : 'Reports & Analytics'}
+            </h1>
+            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${POSITION_META[position].badgeClass}`}>
+              {POSITION_META[position].label}
+            </span>
+          </div>
+          <p className="text-sm text-on-surface-variant dark:text-inverse-on-surface/75">
+            {isFinance
+              ? 'Live fee collection analytics, category totals, reversals, and parent balances.'
+              : 'Campus-wide analytics across finance (read-only), enrollment, attendance, and exam scores.'}
           </p>
         </div>
         <div className="flex items-center gap-3 no-print">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-on-background text-on-surface dark:text-inverse-on-surface hover:bg-surface-container-low hover:text-primary text-sm font-medium transition-all active:scale-95 whitespace-nowrap"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-on-background text-sm font-medium hover:bg-surface-container-low"
           >
             <span className="material-symbols-outlined text-[18px]">print</span>
             <span>Print Report</span>
@@ -140,7 +233,7 @@ export default function ReportsAnalyticsPage() {
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary-container text-on-primary hover:bg-primary text-sm font-medium transition-all active:scale-95 whitespace-nowrap"
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary-container text-on-primary hover:bg-primary text-sm font-medium"
           >
             <span className="material-symbols-outlined text-[18px]">download</span>
             <span>Export CSV</span>
@@ -151,22 +244,17 @@ export default function ReportsAnalyticsPage() {
       {/* Sub-navigation Tabs */}
       <div className="border-b border-outline-variant dark:border-outline no-print">
         <nav aria-label="Report Categories" className="flex items-center gap-6 overflow-x-auto">
-          {[
-            { id: 'income', label: 'Income & Unpaid Fees' },
-            { id: 'enrollment', label: 'Enrollment' },
-            { id: 'attendance', label: 'Attendance' },
-            { id: 'exams', label: 'Exam Results' },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
+          {availableTabs.map((tab) => {
+            const active = effectiveTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as ReportTab)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`py-3 border-b-2 text-sm whitespace-nowrap transition-colors ${
                   active
                     ? 'border-primary dark:border-inverse-primary text-primary dark:text-inverse-primary font-bold'
-                    : 'border-transparent text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-primary font-medium'
+                    : 'border-transparent text-on-surface-variant hover:text-primary font-medium'
                 }`}
               >
                 {tab.label}
@@ -180,27 +268,22 @@ export default function ReportsAnalyticsPage() {
       <section aria-label="Report Filters" className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-4 no-print">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/75 mb-1.5">
-              Academic Year
-            </label>
+            <label className="block text-xs font-medium text-on-surface-variant mb-1.5">Academic Year</label>
             <select
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-low dark:bg-inverse-surface text-sm"
             >
               <option value="2024/25">2024/25</option>
               <option value="2023/24">2023/24</option>
-              <option value="2022/23">2022/23</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/75 mb-1.5">
-              Term
-            </label>
+            <label className="block text-xs font-medium text-on-surface-variant mb-1.5">Term</label>
             <select
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-low dark:bg-inverse-surface text-sm"
             >
               <option value="Term 1">Term 1</option>
               <option value="Term 2">Term 2</option>
@@ -208,178 +291,132 @@ export default function ReportsAnalyticsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/75 mb-1.5">
-              Grade
-            </label>
+            <label className="block text-xs font-medium text-on-surface-variant mb-1.5">Grade</label>
             <select
               value={gradeFilter}
-              onChange={(e) => setGradeFilter(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-sm"
+              onChange={(e) => {
+                setGradeFilter(e.target.value);
+                setSectionFilter('');
+              }}
+              className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-low dark:bg-inverse-surface text-sm"
             >
-              <option value="All Grades">All Grades</option>
-              <option value="Grade 8">Grade 8</option>
-              <option value="Grade 9">Grade 9</option>
-              <option value="Grade 10">Grade 10</option>
-              <option value="Grade 11">Grade 11</option>
-              <option value="Grade 12">Grade 12</option>
+              <option value="">Choose Grade…</option>
+              {availableGrades.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/75 mb-1.5">
-              Date Range
-            </label>
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
-                date_range
-              </span>
-              <input
-                type="text"
-                readOnly
-                value={calendar === 'Ethiopian' ? 'Miazia 23 – Ginbot 6, 2017' : 'May 1 - May 14, 2025'}
-                className="w-full h-10 pl-9 pr-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-sm"
-              />
-            </div>
+            <label className="block text-xs font-medium text-on-surface-variant mb-1.5">Section</label>
+            <select
+              value={sectionFilter}
+              disabled={!gradeFilter}
+              onChange={(e) => setSectionFilter(e.target.value)}
+              className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-low dark:bg-inverse-surface text-sm disabled:opacity-50"
+            >
+              <option value="">Choose Section…</option>
+              {availableSections.map((sec) => (
+                <option key={sec} value={sec}>
+                  Section {sec}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </section>
 
-      {activeTab === 'income' && (
+      {effectiveTab === 'income' && (
         <>
-          {/* 4 KPI Cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">
-            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-4">
+            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-on-surface-variant dark:text-inverse-on-surface/75">
-                  Total Collected
-                </span>
+                <span className="text-sm font-medium text-on-surface-variant">Receipts Collected</span>
                 <span className="w-9 h-9 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center">
                   <span className="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 </span>
               </div>
-              <div>
-                <div className="font-display text-2xl font-semibold">
-                  {totalCollected.toLocaleString()} ETB
-                </div>
-                <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-semibold">
-                  <span className="material-symbols-outlined text-[14px]">trending_up</span>
-                  <span>+12.4% vs last term</span>
-                </div>
-              </div>
+              <div className="font-display text-2xl font-semibold">{totalCollected.toLocaleString()} ETB</div>
             </div>
 
-            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-4">
+            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-on-surface-variant dark:text-inverse-on-surface/75">
-                  Unpaid Fees
-                </span>
+                <span className="text-sm font-medium text-on-surface-variant">Unpaid Fees</span>
                 <span className="w-9 h-9 rounded-lg bg-secondary-fixed text-secondary flex items-center justify-center">
                   <span className="material-symbols-outlined text-[20px]">pending_actions</span>
                 </span>
               </div>
               <div>
-                <div className="font-display text-2xl font-semibold">
-                  {unpaidTotal.toLocaleString()} ETB
-                </div>
-                <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold">
-                  <span>142 students</span>
-                </div>
+                <div className="font-display text-2xl font-semibold">{unpaidTotal.toLocaleString()} ETB</div>
+                <div className="text-xs text-secondary font-semibold mt-1">{unpaidAccountsCount} accounts</div>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-4">
+            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-on-surface-variant dark:text-inverse-on-surface/75">
-                  Collection Rate
-                </span>
+                <span className="text-sm font-medium text-on-surface-variant">Collection Rate</span>
                 <span className="w-9 h-9 rounded-lg bg-surface-container text-primary flex items-center justify-center">
                   <span className="material-symbols-outlined text-[20px]">donut_large</span>
                 </span>
               </div>
               <div>
                 <div className="font-display text-2xl font-semibold">{collectionRate}%</div>
-                <div className="w-full h-2 bg-surface-container-low dark:bg-inverse-surface rounded-full mt-3 overflow-hidden">
-                  <div
-                    className="h-full bg-primary-container rounded-full"
-                    style={{ width: `${collectionRate}%` }}
-                  />
+                <div className="w-full h-2 bg-surface-container-low rounded-full mt-3 overflow-hidden">
+                  <div className="h-full bg-primary-container rounded-full" style={{ width: `${collectionRate}%` }} />
                 </div>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 flex flex-col justify-between gap-4">
+            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-on-surface-variant dark:text-inverse-on-surface/75">
-                  Reversed Payments
-                </span>
+                <span className="text-sm font-medium text-on-surface-variant">Reversed Entries</span>
                 <span className="w-9 h-9 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
                   <span className="material-symbols-outlined text-[20px]">undo</span>
                 </span>
               </div>
               <div>
-                <div className="font-display text-2xl font-semibold">
-                  {reversedTotal.toLocaleString()} ETB
-                </div>
-                <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container text-[11px] font-semibold">
-                  <span>{reversedCount} logged</span>
-                </div>
+                <div className="font-display text-2xl font-semibold">{reversedTotal.toLocaleString()} ETB</div>
+                <div className="text-xs text-error font-semibold mt-1">{reversedReceipts.length} reversed</div>
               </div>
             </div>
           </section>
 
           {/* Earnings Trend Chart */}
-          <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-5">
+          <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-semibold">Earnings Trend (ETB)</h2>
-                <p className="text-xs text-on-surface-variant dark:text-inverse-on-surface/75 mt-0.5">
+                <p className="text-xs text-on-surface-variant mt-0.5">
                   {granularity === 'monthly'
-                    ? 'Monthly fee collection performance (Sep 2024 – May 2025)'
-                    : 'Weekly fee collection performance (Last 8 Weeks)'}
+                    ? 'Monthly fee collection performance'
+                    : 'Weekly fee collection performance'}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-                <div
-                  aria-label="Trend Granularity"
-                  className="inline-flex items-center bg-surface-container-low dark:bg-inverse-surface rounded-full p-1 border border-outline-variant dark:border-outline"
-                  role="group"
+              <div className="inline-flex items-center bg-surface-container-low rounded-full p-1 border border-outline-variant self-start">
+                <button
+                  type="button"
+                  onClick={() => setGranularity('weekly')}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
+                    granularity === 'weekly' ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant'
+                  }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setGranularity('weekly')}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
-                      granularity === 'weekly'
-                        ? 'bg-primary-container text-on-primary'
-                        : 'text-on-surface-variant dark:text-inverse-on-surface hover:text-primary'
-                    }`}
-                  >
-                    Weekly
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setGranularity('monthly')}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
-                      granularity === 'monthly'
-                        ? 'bg-primary-container text-on-primary'
-                        : 'text-on-surface-variant dark:text-inverse-on-surface hover:text-primary'
-                    }`}
-                  >
-                    Monthly
-                  </button>
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-semibold">
-                  <span className="material-symbols-outlined text-[15px]">trending_up</span>
-                  <span>+12.4% vs last term</span>
-                </div>
+                  Weekly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGranularity('monthly')}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
+                    granularity === 'monthly' ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant'
+                  }`}
+                >
+                  Monthly
+                </button>
               </div>
             </div>
 
             <div className="w-full overflow-x-auto">
-              <svg
-                viewBox="0 0 900 245"
-                className="w-full min-w-[600px] h-64"
-                role="img"
-                aria-label="Earnings trend chart"
-              >
+              <svg viewBox="0 0 900 245" className="w-full min-w-[600px] h-64" role="img" aria-label="Earnings trend chart">
                 <defs>
                   <linearGradient id="earningsAreaGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#14532d" stopOpacity="0.22" />
@@ -393,28 +430,14 @@ export default function ReportsAnalyticsPage() {
                   <line x1="60" y1="155" x2="880" y2="155" />
                   <line x1="60" y1="200" x2="880" y2="200" />
                 </g>
-                <g fill="currentColor" className="text-on-surface-variant dark:text-inverse-on-surface/70" fontSize="11" textAnchor="end">
-                  <text x="50" y="24">90k ETB</text>
-                  <text x="50" y="69">75k ETB</text>
-                  <text x="50" y="114">60k ETB</text>
-                  <text x="50" y="159">45k ETB</text>
-                  <text x="50" y="204">30k ETB</text>
-                </g>
                 <path d={areaPath} fill="url(#earningsAreaGradient)" />
-                <path
-                  d={linePath}
-                  fill="none"
-                  stroke="#14532d"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d={linePath} fill="none" stroke="#14532d" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                 <g stroke="#ffffff" strokeWidth="2.5">
                   {chartPoints.map((pt) => (
                     <circle key={pt.label} cx={pt.x} cy={pt.y} r="5" fill={pt.color} />
                   ))}
                 </g>
-                <g fill="currentColor" className="text-on-surface-variant dark:text-inverse-on-surface/70" fontSize="12" fontWeight="500" textAnchor="middle">
+                <g fill="currentColor" className="text-on-surface-variant" fontSize="12" fontWeight="500" textAnchor="middle">
                   {chartPoints.map((pt) => (
                     <text key={pt.label} x={pt.x} y="228">
                       {pt.label}
@@ -425,240 +448,238 @@ export default function ReportsAnalyticsPage() {
             </div>
           </section>
 
-          {/* Middle 2-Column Section */}
-          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 tabular-nums">
-            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold">Fee Collection by Category (ETB)</h2>
-                <span className="text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/75">
-                  Total: {totalCollected.toLocaleString()} ETB
-                </span>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { label: 'Tuition', amount: '340,000 ETB', pct: 70, bar: 'bg-primary-container' },
-                  { label: 'Transport', amount: '68,200 ETB', pct: 14, bar: 'bg-surface-tint' },
-                  { label: 'Registration', amount: '45,000 ETB', pct: 9.3, bar: 'bg-secondary-container' },
-                  { label: 'Exam Fees', amount: '32,000 ETB', pct: 6.7, bar: 'bg-primary-fixed-dim' },
-                ].map((cat) => (
-                  <div key={cat.label} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium">{cat.label}</span>
-                      <span className="font-semibold">{cat.amount}</span>
-                    </div>
-                    <div className="w-full h-2.5 bg-surface-container-low dark:bg-inverse-surface rounded-full overflow-hidden">
-                      <div className={`h-full rounded-full ${cat.bar}`} style={{ width: `${cat.pct}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
+          {/* Breakdown */}
+          <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 space-y-4 tabular-nums">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold">Fee Collection by Category (ETB)</h2>
+              <span className="text-xs font-medium text-on-surface-variant">
+                Posted Total: {totalCollected.toLocaleString()} ETB
+              </span>
             </div>
-
-            <div className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold">Unpaid Fees by Grade</h2>
-                <span className="text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/75">
-                  Total: {unpaidTotal.toLocaleString()} ETB
-                </span>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { label: 'Grade 10', amount: '32,500 ETB', pct: 80 },
-                  { label: 'Grade 9', amount: '28,000 ETB', pct: 69 },
-                  { label: 'Grade 11', amount: '24,000 ETB', pct: 59 },
-                  { label: 'Grade 8', amount: '22,000 ETB', pct: 54 },
-                ].map((g) => (
-                  <div key={g.label} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium">{g.label}</span>
-                      <span className="text-secondary dark:text-secondary-fixed-dim font-semibold">
-                        {g.amount}
-                      </span>
-                    </div>
-                    <div className="w-full h-2.5 bg-surface-container-low dark:bg-inverse-surface rounded-full overflow-hidden">
-                      <div className="h-full bg-secondary-container rounded-full" style={{ width: `${g.pct}%` }} />
-                    </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {categoryTotals.map((cat) => (
+                <div key={cat.label} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium">{cat.label}</span>
+                    <span className="font-semibold">{cat.amount.toLocaleString()} ETB</span>
                   </div>
-                ))}
-              </div>
+                  <div className="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full ${cat.bar}`} style={{ width: `${cat.pct}%` }} />
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
 
-          {/* Detailed Financial & Unpaid Report Table */}
-          <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl overflow-hidden">
-            <div className="p-6 border-b border-outline-variant dark:border-outline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          {/* Collection Percentage per Grade & Section */}
+          <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl overflow-hidden tabular-nums">
+            <div className="p-6 border-b border-outline-variant flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h2 className="font-display text-lg font-semibold">Detailed Financial &amp; Unpaid Report</h2>
-                <p className="text-xs text-on-surface-variant dark:text-inverse-on-surface/75 mt-0.5">
-                  Showing {term} billing &amp; payment status for Jigjiga Campus students. Parent contact numbers visible to Admin &amp; Cashier only.
+                <h2 className="font-display text-lg font-semibold">
+                  Collection Percentage per Grade &amp; Section
+                </h2>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  Visible to Finance and Admin (Admin view only). Click a row to inspect students in that section.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 no-print">
-                <select
-                  aria-label="Filter by Payment Status"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                  className="h-8 px-2.5 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface text-xs font-semibold"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="Paid">Paid</option>
-                  <option value="Partially Paid">Partially Paid</option>
-                  <option value="Unpaid">Unpaid</option>
-                </select>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-semibold">
-                  Paid
-                </span>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold">
-                  Partial
-                </span>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-semibold">
-                  Overdue
-                </span>
-              </div>
+              <span className="text-xs text-on-surface-variant">{gradeSectionBreakdown.length} Grade/Sections</span>
             </div>
-
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse tabular-nums">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-surface-container-low dark:bg-inverse-surface border-b border-outline-variant dark:border-outline text-xs font-medium text-on-surface-variant dark:text-inverse-on-surface/80">
-                    <th className="py-3 px-4">Student Name &amp; ID</th>
+                  <tr className="bg-surface-container-low dark:bg-inverse-surface border-b border-outline-variant text-xs font-medium">
                     <th className="py-3 px-4">Grade &amp; Section</th>
-                    <th className="py-3 px-4 text-right">Total Billed (ETB)</th>
-                    <th className="py-3 px-4 text-right">Paid (ETB)</th>
-                    <th className="py-3 px-4 text-right">Balance Due (ETB)</th>
-                    <th className="py-3 px-4">Last Payment Date</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right no-print">Actions</th>
+                    <th className="py-3 px-4 text-center">Students</th>
+                    <th className="py-3 px-4 text-right">Billed (ETB)</th>
+                    <th className="py-3 px-4 text-right">Collected (ETB)</th>
+                    <th className="py-3 px-4 text-right">Remaining (ETB)</th>
+                    <th className="py-3 px-4">Collection %</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-outline-variant dark:divide-outline text-sm">
-                  {filteredStudents.map((s) => {
-                    const due = Math.max(0, s.totalBilledEtb - s.paidEtb);
-                    return (
-                      <tr key={s.id} className="hover:bg-surface-container-low/60 dark:hover:bg-inverse-surface/40">
-                        <td className="py-3.5 px-4">
-                          <div className="font-medium">{s.name}</div>
-                          <div className="font-mono text-xs text-on-surface-variant dark:text-inverse-on-surface/70">
-                            {s.id}
+                <tbody className="divide-y divide-outline-variant">
+                  {gradeSectionBreakdown.map((row) => (
+                    <tr
+                      key={row.gradeSection}
+                      onClick={() => {
+                        setGradeFilter(row.grade);
+                        setSectionFilter(row.section);
+                      }}
+                      className="cursor-pointer hover:bg-surface-container-low/60"
+                    >
+                      <td className="py-3 px-4 font-semibold">{row.gradeSection}</td>
+                      <td className="py-3 px-4 text-center">{row.count}</td>
+                      <td className="py-3 px-4 text-right">{row.billed.toLocaleString()}</td>
+                      <td className="py-3 px-4 text-right text-primary font-semibold">
+                        {row.paid.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 text-right text-error font-medium">
+                        {row.remaining.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2.5 min-w-[140px]">
+                          <div className="flex-1 h-2 bg-surface-container-low rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-primary-container rounded-full"
+                              style={{ width: `${row.pct}%` }}
+                            />
                           </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {s.grade} - {s.section}
-                        </td>
-                        <td className="py-3.5 px-4 text-right">{s.totalBilledEtb.toLocaleString()}</td>
-                        <td className="py-3.5 px-4 text-right text-primary dark:text-inverse-primary font-medium">
-                          {s.paidEtb.toLocaleString()}
-                        </td>
-                        <td
-                          className={`py-3.5 px-4 text-right font-semibold ${
-                            due === 0
-                              ? 'text-on-surface-variant'
-                              : s.feeStatus === 'Unpaid'
-                                ? 'text-error'
-                                : 'text-secondary dark:text-secondary-fixed-dim'
-                          }`}
-                        >
-                          {due.toLocaleString()}
-                        </td>
-                        <td className="py-3.5 px-4 text-on-surface-variant dark:text-inverse-on-surface/75">
-                          {calendar === 'Ethiopian' ? s.lastPaymentDateEth : s.lastPaymentDate}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {s.feeStatus === 'Paid' && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-semibold">
-                              Paid
-                            </span>
-                          )}
-                          {s.feeStatus === 'Partially Paid' && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-semibold whitespace-nowrap">
-                              Partially Paid · {due.toLocaleString()} ETB
-                            </span>
-                          )}
-                          {s.feeStatus === 'Unpaid' && (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container text-[11px] font-semibold whitespace-nowrap">
-                              Unpaid · {due.toLocaleString()} ETB
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-right no-print">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <a
-                              href={`tel:${s.fatherPhone.replace(/\s+/g, '')}`}
-                              title="Call Parent"
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant dark:border-outline text-on-surface-variant dark:text-inverse-on-surface hover:text-primary text-[11px] font-medium"
-                            >
-                              <span className="material-symbols-outlined text-[14px]">call</span>
-                              <span>Call</span>
-                            </a>
-                            <a
-                              href={`https://wa.me/${cleanDigits(s.whatsappNumber)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="WhatsApp Parent"
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant dark:border-outline text-primary dark:text-inverse-primary hover:bg-primary-fixed/40 text-[11px] font-medium"
-                            >
-                              <span className="material-symbols-outlined text-[14px]">chat</span>
-                              <span>WhatsApp</span>
-                            </a>
-                            {due > 0 && (
-                              <a
-                                href={`https://wa.me/${cleanDigits(s.whatsappNumber)}?text=${encodeURIComponent(
-                                  `Hello, this is a fee reminder for ${s.name}. Amount due: ${due.toLocaleString()} ETB. Due date: May 20, 2025.`
-                                )}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-secondary-container text-on-secondary-fixed text-[11px] font-semibold hover:opacity-90 whitespace-nowrap"
-                              >
-                                <span className="material-symbols-outlined text-[14px]">notifications_active</span>
-                                <span>Send Reminder</span>
-                              </a>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                          <span className="font-bold text-xs w-10 text-right">{row.pct}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
           </section>
+
+          {/* Detailed Financial & Unpaid Report Table (Requires Grade & Section first) */}
+          <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl overflow-hidden">
+            <div className="p-6 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Student Fee Lookup by Grade &amp; Section</h2>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  Choose Grade and Section above (or click a section row), then search by student name.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <input
+                  type="text"
+                  disabled={!hasGradeAndSection}
+                  value={nameSearch}
+                  onChange={(e) => setNameSearch(e.target.value)}
+                  placeholder={hasGradeAndSection ? 'Search student by name...' : 'Select Grade & Section first'}
+                  className="h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-low text-xs disabled:opacity-50"
+                />
+                <select
+                  aria-label="Filter by Payment Status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                  className="h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-low text-xs font-semibold"
+                >
+                  <option value="All">All Statuses</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Partially Paid">Partial</option>
+                  <option value="Unpaid">Unpaid</option>
+                </select>
+              </div>
+            </div>
+
+            {!hasGradeAndSection ? (
+              <div className="p-8 text-center text-sm text-on-surface-variant">
+                Select a Grade and Section above (or click any Grade &amp; Section row) to view students.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse tabular-nums">
+                  <thead>
+                    <tr className="bg-surface-container-low dark:bg-inverse-surface border-b border-outline-variant text-xs font-medium">
+                      <th className="py-3 px-4">Student &amp; ID</th>
+                      <th className="py-3 px-4">Class</th>
+                      <th className="py-3 px-4">Parent &amp; Phone</th>
+                      <th className="py-3 px-4 text-right">Billed (ETB)</th>
+                      <th className="py-3 px-4 text-right">Paid (ETB)</th>
+                      <th className="py-3 px-4 text-right">Remaining (ETB)</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right no-print">Call / WhatsApp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant text-sm">
+                    {filteredFeeAccounts.map((f) => {
+                      const due = Math.max(0, f.totalBilledEtb - f.paidEtb);
+                      return (
+                        <tr key={f.studentId} className="hover:bg-surface-container-low/60">
+                          <td className="py-3.5 px-4">
+                            <div className="font-medium">{f.studentName}</div>
+                            <div className="font-mono text-xs text-on-surface-variant">{f.studentId}</div>
+                          </td>
+                          <td className="py-3.5 px-4">{f.gradeSection}</td>
+                          <td className="py-3.5 px-4 text-xs">
+                            <div className="font-medium">{f.parentName}</div>
+                            <div className="text-on-surface-variant">{f.parentPhone}</div>
+                          </td>
+                          <td className="py-3.5 px-4 text-right">{f.totalBilledEtb.toLocaleString()}</td>
+                          <td className="py-3.5 px-4 text-right text-primary font-medium">
+                            {f.paidEtb.toLocaleString()}
+                          </td>
+                          <td className="py-3.5 px-4 text-right font-semibold text-error">
+                            {due.toLocaleString()}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                                f.feeStatus === 'Paid'
+                                  ? 'bg-primary-fixed text-on-primary-fixed'
+                                  : f.feeStatus === 'Partially Paid'
+                                    ? 'bg-secondary-fixed text-on-secondary-fixed'
+                                    : 'bg-error-container text-on-error-container'
+                              }`}
+                            >
+                              {f.feeStatus === 'Partially Paid' ? 'Partial' : f.feeStatus}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-right no-print">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <a
+                                href={`tel:${f.parentPhone.replace(/\s+/g, '')}`}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant text-xs font-medium hover:text-primary"
+                              >
+                                <span className="material-symbols-outlined text-[14px]">call</span>
+                                <span>Call</span>
+                              </a>
+                              <a
+                                href={`https://wa.me/${cleanDigits(f.whatsappNumber)}?text=${encodeURIComponent(
+                                  `Hello ${f.parentName}, Fatuga School fee status for ${f.studentName}: Paid ${f.paidEtb.toLocaleString()} ETB, Remaining ${due.toLocaleString()} ETB.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant text-primary text-xs font-medium hover:bg-primary-fixed/40"
+                              >
+                                <span className="material-symbols-outlined text-[14px]">chat</span>
+                                <span>WhatsApp</span>
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </>
       )}
 
-      {activeTab === 'enrollment' && (
-        <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-5 tabular-nums">
+      {!isFinance && effectiveTab === 'enrollment' && (
+        <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 space-y-5 tabular-nums">
           <h2 className="font-display text-lg font-semibold">Campus Enrollment Distribution ({year})</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[
               { label: 'Early Years (KG 1–3)', count: 220, pct: '+5.2%' },
               { label: 'Lower Primary (1–4)', count: 360, pct: '+3.8%' },
               { label: 'Upper Primary (5–8)', count: 360, pct: '+4.1%' },
-              { label: 'Secondary (9–12)', count: 308 + (students.length - 8), pct: '+4.6%' },
+              { label: 'Secondary (9–12)', count: 308 + Math.max(0, students.length - 8), pct: '+4.6%' },
             ].map((band) => (
-              <div
-                key={band.label}
-                className="p-4 rounded-xl bg-surface-container-low dark:bg-inverse-surface border border-outline-variant dark:border-outline"
-              >
-                <div className="text-xs text-on-surface-variant dark:text-inverse-on-surface/75">{band.label}</div>
+              <div key={band.label} className="p-4 rounded-xl bg-surface-container-low border border-outline-variant">
+                <div className="text-xs text-on-surface-variant">{band.label}</div>
                 <div className="font-display text-2xl font-bold mt-1">{band.count}</div>
-                <div className="text-xs text-primary dark:text-inverse-primary font-semibold mt-1">
-                  {band.pct} YoY growth
-                </div>
+                <div className="text-xs text-primary font-semibold mt-1">{band.pct} YoY growth</div>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {activeTab === 'attendance' && (
-        <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-4 tabular-nums">
+      {!isFinance && effectiveTab === 'attendance' && (
+        <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 space-y-4 tabular-nums">
           <h2 className="font-display text-lg font-semibold">Term 2 Attendance Analytics</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="p-4 rounded-xl bg-primary-fixed/40 border border-primary/20">
               <div className="text-xs text-on-primary-fixed-variant">Campus Average</div>
-              <div className="font-display text-2xl font-bold text-primary dark:text-inverse-primary mt-1">94.2%</div>
+              <div className="font-display text-2xl font-bold text-primary mt-1">94.2%</div>
             </div>
-            <div className="p-4 rounded-xl bg-surface-container-low dark:bg-inverse-surface border border-outline-variant dark:border-outline">
+            <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant">
               <div className="text-xs text-on-surface-variant">Sample Present</div>
               <div className="font-display text-2xl font-bold mt-1">
                 {attendance.filter((r) => r.status === 'Present').length}
@@ -678,27 +699,27 @@ export default function ReportsAnalyticsPage() {
         </section>
       )}
 
-      {activeTab === 'exams' && (
-        <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant dark:border-outline rounded-xl p-6 space-y-4 tabular-nums">
+      {!isFinance && effectiveTab === 'exams' && (
+        <section className="bg-surface-container-lowest dark:bg-on-background border border-outline-variant rounded-xl p-6 space-y-4 tabular-nums">
           <h2 className="font-display text-lg font-semibold">Term 2 Exam Performance Summary ({term})</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-surface-container-low dark:bg-inverse-surface border-b border-outline-variant dark:border-outline text-xs font-medium">
+                <tr className="bg-surface-container-low border-b border-outline-variant text-xs font-medium">
                   <th className="py-3 px-4">Student</th>
                   <th className="py-3 px-4">Class</th>
-                  <th className="py-3 px-4">Math Score</th>
+                  <th className="py-3 px-4">Subject Score</th>
                   <th className="py-3 px-4">Overall Avg</th>
                   <th className="py-3 px-4">Rank</th>
                   <th className="py-3 px-4">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant dark:divide-outline">
+              <tbody className="divide-y divide-outline-variant">
                 {examMarks.map((r) => (
                   <tr key={r.studentId}>
                     <td className="py-3 px-4 font-medium">{r.studentName}</td>
                     <td className="py-3 px-4">{r.gradeSection}</td>
-                    <td className="py-3 px-4 font-semibold text-primary dark:text-inverse-primary">
+                    <td className="py-3 px-4 font-semibold text-primary">
                       {r.quiz + r.midterm + r.finalExam}%
                     </td>
                     <td className="py-3 px-4 font-semibold">{r.overallAvg}</td>

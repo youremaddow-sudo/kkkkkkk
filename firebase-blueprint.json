@@ -1,0 +1,1818 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated staff or parent account and strict server-enforced campus position",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Lowercase verified Google email"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Profile photo URL"
+        },
+        "position": {
+          "type": "string",
+          "enum": ["admin", "finance", "teacher", "parent", "pending"],
+          "description": "Campus RBAC position"
+        },
+        "assignedClassId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Single assigned class ID for teacher accounts"
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["EN", "SO", "AR"],
+          "description": "Preferred UI language"
+        },
+        "preferredCalendar": {
+          "type": "string",
+          "enum": ["Gregorian", "Ethiopian"],
+          "description": "Preferred calendar system"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "position",
+        "preferredLang",
+        "preferredCalendar",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Admin-created staff assignment by Gmail for teacher or finance onboarding",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Lowercase staff Gmail"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Staff full name"
+        },
+        "position": {
+          "type": "string",
+          "enum": ["teacher", "finance"],
+          "description": "Invited staff position"
+        },
+        "assignedClassId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Single assigned class ID when position is teacher"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disabled"],
+          "description": "Whether the staff invite is active or disabled by Admin"
+        },
+        "teacherId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Linked teacher document ID"
+        },
+        "invitedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the invite"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["email", "displayName", "position", "invitedByUid", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Admin-managed teacher directory linking name, optional Gmail, optional UID, assigned class, and active/disabled status",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Teacher document ID (UID if known, or generated ID)"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Teacher full name"
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Optional verified Google email for auto-role assignment"
+        },
+        "assignedClassId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Single assigned class ID"
+        },
+        "classLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-readable class and section label"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disabled"],
+          "description": "Active or disabled status"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created or updated the teacher"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["id", "name", "assignedClassId", "classLabel", "status", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "ParentLink": {
+      "title": "ParentLink",
+      "description": "Verified Gmail registry linking a parent Google account to registered students",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Lowercase parent Gmail"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who linked the parent Gmail"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["email", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Academic class section and assigned teacher mapping",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class document ID"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Class label e.g. Grade 10 - A"
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Grade level"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Section code"
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Morning", "Afternoon"],
+          "description": "Campus shift"
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Assigned teacher UID if linked"
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Assigned teacher display name"
+        },
+        "capacity": {
+          "type": "number",
+          "description": "Maximum class capacity"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["id", "name", "grade", "section", "shift", "capacity", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student registration record isolated from fee ledger data; supports archive/restore and credential link (no passwords stored)",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student full name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Assigned class document ID"
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Grade level"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Class section"
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Morning", "Afternoon"],
+          "description": "Campus shift"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Transferred"],
+          "description": "Enrollment status"
+        },
+        "attendanceRate": {
+          "type": "number",
+          "description": "Attendance percentage 0-100"
+        },
+        "studentPhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional student phone"
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional contact email for communication only (not used for login)"
+        },
+        "loginUsername": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Active student portal username (no password stored)"
+        },
+        "authUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Active Firebase Auth UID linked to this student"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Soft-archive flag; hidden from active lists and login blocked when true"
+        },
+        "archivedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp when student was archived"
+        },
+        "archivedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Staff UID who archived the student"
+        },
+        "fatherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Parent/guardian name"
+        },
+        "fatherPhone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Primary parent phone"
+        },
+        "motherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Secondary guardian name"
+        },
+        "motherPhone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Secondary guardian phone"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "WhatsApp alert number"
+        },
+        "parentGmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional lowercase guardian Gmail"
+        },
+        "academicHistory": {
+          "type": "array",
+          "description": "Bounded academic history entries (max 20)"
+        },
+        "transferLog": {
+          "type": "array",
+          "description": "Bounded transfer log entries (max 20)"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Staff UID who registered student"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "classId",
+        "grade",
+        "section",
+        "shift",
+        "status",
+        "attendanceRate",
+        "fatherName",
+        "fatherPhone",
+        "motherName",
+        "motherPhone",
+        "whatsappNumber",
+        "parentGmail",
+        "academicHistory",
+        "transferLog",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentAccountLink": {
+      "title": "StudentAccountLink",
+      "description": "Maps a student Firebase Email/Password Auth UID to a single student record; supports instant revocation and archive blocking without storing passwords",
+      "type": "object",
+      "properties": {
+        "authUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID for the student login"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Linked student document ID"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Assigned class ID"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9._\\-]+$",
+          "description": "Generated unique login username (no password stored)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked", "archived"],
+          "description": "Credential access status"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin or class teacher UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "authUid",
+        "studentId",
+        "classId",
+        "username",
+        "status",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GradeSubject": {
+      "title": "GradeSubject",
+      "description": "Ethiopian curriculum subject definition per grade and term managed by Admin",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Subject document ID"
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Grade level (e.g. Grade 1 to Grade 12)"
+        },
+        "term": {
+          "type": "string",
+          "enum": ["Term 1", "Term 2", "Term 3"],
+          "description": "Academic term"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Subject title"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Short subject code"
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Maximum total score (default 100)"
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order within the term"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["id", "grade", "term", "name", "code", "maxScore", "order", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "SubjectMark": {
+      "title": "SubjectMark",
+      "description": "Unified per-student per-subject score row shared across Admin, assigned Teacher, and read-only Student portal",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Composite subject mark document ID"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Grade level"
+        },
+        "gradeSection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Grade and section"
+        },
+        "term": {
+          "type": "string",
+          "enum": ["Term 1", "Term 2", "Term 3"],
+          "description": "Academic term"
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Academic year"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Subject name"
+        },
+        "quiz": {
+          "type": "number",
+          "description": "Quiz score 0-20"
+        },
+        "midterm": {
+          "type": "number",
+          "description": "Midterm score 0-30"
+        },
+        "finalExam": {
+          "type": "number",
+          "description": "Final exam score 0-50"
+        },
+        "total": {
+          "type": "number",
+          "description": "Total percentage score 0-100"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Verified", "Published"],
+          "description": "Publication status"
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional teacher remarks"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Staff UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "studentName",
+        "classId",
+        "grade",
+        "gradeSection",
+        "term",
+        "year",
+        "subject",
+        "quiz",
+        "midterm",
+        "finalExam",
+        "total",
+        "status",
+        "remarks",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlyAttendance": {
+      "title": "MonthlyAttendance",
+      "description": "Monday-to-Friday monthly attendance sheet per student and month",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID (${studentId}__${monthKey})"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student full name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "Month key YYYY-MM"
+        },
+        "days": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD weekday keys to Present/Absent/Late/Excused"
+        },
+        "reasons": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD keys to excuse reasons"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Staff UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "studentName",
+        "classId",
+        "monthKey",
+        "days",
+        "reasons",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeeAccount": {
+      "title": "FeeAccount",
+      "description": "Separate student fee billing and payment ledger managed exclusively by Finance",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Linked student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "gradeSection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Grade and section label"
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Parent name"
+        },
+        "parentPhone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Parent phone for call/WhatsApp"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Parent WhatsApp number"
+        },
+        "parentGmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional lowercase parent Gmail"
+        },
+        "totalBilledEtb": {
+          "type": "number",
+          "description": "Total billed amount in ETB"
+        },
+        "paidEtb": {
+          "type": "number",
+          "description": "Total net paid amount in ETB"
+        },
+        "feeStatus": {
+          "type": "string",
+          "enum": ["Paid", "Partially Paid", "Unpaid"],
+          "description": "Calculated fee payment status"
+        },
+        "lastPaymentDate": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Last payment Gregorian date"
+        },
+        "lastPaymentDateEth": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Last payment Ethiopian date"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Finance staff UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "classId",
+        "gradeSection",
+        "parentName",
+        "parentPhone",
+        "whatsappNumber",
+        "parentGmail",
+        "totalBilledEtb",
+        "paidEtb",
+        "feeStatus",
+        "lastPaymentDate",
+        "lastPaymentDateEth",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeeReceipt": {
+      "title": "FeeReceipt",
+      "description": "ETB fee receipt managed by Finance; corrections use reversals only",
+      "type": "object",
+      "properties": {
+        "receiptNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Receipt number"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "gradeSection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Grade and section"
+        },
+        "parentGmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional lowercase parent Gmail"
+        },
+        "parentPhone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Parent phone"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Tuition", "Registration", "Exam", "Transport"],
+          "description": "Fee category"
+        },
+        "amountEtb": {
+          "type": "number",
+          "description": "Base fee amount in ETB"
+        },
+        "discountEtb": {
+          "type": "number",
+          "description": "Discount in ETB"
+        },
+        "fineEtb": {
+          "type": "number",
+          "description": "Fine in ETB"
+        },
+        "totalPaidEtb": {
+          "type": "number",
+          "description": "Net total paid in ETB"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["Cash", "Telebirr", "Bank Transfer"],
+          "description": "Payment method"
+        },
+        "reference": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Payment reference"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Paid", "Partial", "Reversed"],
+          "description": "Receipt status"
+        },
+        "reversalReason": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Reversal audit reason"
+        },
+        "reversedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Finance UID who reversed the receipt"
+        },
+        "dateGregorian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Gregorian receipt date"
+        },
+        "dateEthiopian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Ethiopian receipt date"
+        },
+        "cashier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Finance officer display name"
+        },
+        "cashierUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Finance officer UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "receiptNo",
+        "studentId",
+        "studentName",
+        "classId",
+        "gradeSection",
+        "parentGmail",
+        "parentPhone",
+        "category",
+        "amountEtb",
+        "discountEtb",
+        "fineEtb",
+        "totalPaidEtb",
+        "method",
+        "reference",
+        "status",
+        "dateGregorian",
+        "dateEthiopian",
+        "cashier",
+        "cashierUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyClosing": {
+      "title": "DailyClosing",
+      "description": "Daily Finance cashier closing reconciliation saved in Firestore",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Closing ID"
+        },
+        "dateGregorian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Closing date Gregorian"
+        },
+        "dateEthiopian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Closing date Ethiopian"
+        },
+        "cashTotalEtb": {
+          "type": "number",
+          "description": "Cash total ETB"
+        },
+        "telebirrTotalEtb": {
+          "type": "number",
+          "description": "Telebirr total ETB"
+        },
+        "bankTotalEtb": {
+          "type": "number",
+          "description": "Bank total ETB"
+        },
+        "grandTotalEtb": {
+          "type": "number",
+          "description": "Grand total ETB"
+        },
+        "cashierUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Finance officer UID"
+        },
+        "cashierName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Finance officer name"
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Whether shift closing is locked"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "dateGregorian",
+        "dateEthiopian",
+        "cashTotalEtb",
+        "telebirrTotalEtb",
+        "bankTotalEtb",
+        "grandTotalEtb",
+        "cashierUid",
+        "cashierName",
+        "locked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance entry scoped by classId and studentId",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Assigned class ID"
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Grade"
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Section"
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Morning", "Afternoon"],
+          "description": "Shift"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Late", "Excused"],
+          "description": "Attendance status"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional note or excuse reason"
+        },
+        "parentPhone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Parent phone"
+        },
+        "parentGmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional lowercase parent Gmail"
+        },
+        "termAbsences": {
+          "type": "number",
+          "description": "Count of absences this term"
+        },
+        "alertSent": {
+          "type": "boolean",
+          "description": "Whether alert was triggered"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Staff UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "classId",
+        "grade",
+        "section",
+        "shift",
+        "status",
+        "note",
+        "parentPhone",
+        "parentGmail",
+        "termAbsences",
+        "alertSent",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CorrectionAudit": {
+      "title": "CorrectionAudit",
+      "description": "Immutable attendance correction audit log entry",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Audit ID"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Formatted edit time"
+        },
+        "fromStatus": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Late", "Excused"],
+          "description": "Previous status"
+        },
+        "toStatus": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Late", "Excused"],
+          "description": "New status"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Audit note"
+        },
+        "editedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Editor role or name"
+        },
+        "editedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Editor UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "studentName",
+        "classId",
+        "time",
+        "fromStatus",
+        "toStatus",
+        "note",
+        "editedBy",
+        "editedByUid",
+        "createdAt"
+      ]
+    },
+    "ExamMark": {
+      "title": "ExamMark",
+      "description": "Student exam summary mark row scoped by classId and studentId",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student name"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "gradeSection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Grade and section"
+        },
+        "parentGmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional lowercase parent Gmail"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Subject name"
+        },
+        "quiz": {
+          "type": "number",
+          "description": "Quiz score (0-20)"
+        },
+        "midterm": {
+          "type": "number",
+          "description": "Midterm score (0-30)"
+        },
+        "finalExam": {
+          "type": "number",
+          "description": "Final exam score (0-50)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Verified", "Draft", "Published"],
+          "description": "Publication status"
+        },
+        "otherSubjects": {
+          "type": "object",
+          "description": "Other subject scores map"
+        },
+        "overallAvg": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Overall average percentage string"
+        },
+        "classRank": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Class rank"
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Teacher remarks"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Editor UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "classId",
+        "gradeSection",
+        "parentGmail",
+        "subject",
+        "quiz",
+        "midterm",
+        "finalExam",
+        "status",
+        "otherSubjects",
+        "overallAvg",
+        "classRank",
+        "remarks",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamSchedule": {
+      "title": "ExamSchedule",
+      "description": "Scheduled campus examination entry scoped by classId",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Exam schedule ID"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Class ID"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Subject"
+        },
+        "gradeSection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Grade and section"
+        },
+        "dateGregorian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Gregorian exam date"
+        },
+        "dateEthiopian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Ethiopian exam date"
+        },
+        "timeSlot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Exam time window"
+        },
+        "room": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Exam hall or room"
+        },
+        "invigilator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Assigned invigilator"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Scheduled", "Completed"],
+          "description": "Exam status"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Creator UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "subject",
+        "gradeSection",
+        "dateGregorian",
+        "dateEthiopian",
+        "timeSlot",
+        "room",
+        "invigilator",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Campus announcement visible to approved campus positions and active students",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Announcement ID"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Announcement headline"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Announcement body"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Academic", "Finance", "Campus"],
+          "description": "Notice category"
+        },
+        "dateGregorian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Gregorian notice date"
+        },
+        "dateEthiopian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Ethiopian notice date"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Target audience"
+        },
+        "channels": {
+          "type": "array",
+          "description": "Delivery channels (max 2: Portal, SMS)"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Author UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "category",
+        "dateGregorian",
+        "dateEthiopian",
+        "audience",
+        "channels",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Approval": {
+      "title": "Approval",
+      "description": "Pending admission or expense approval request managed by Admin",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Approval ID"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Summary title"
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Summary subtitle"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["admission", "expense"],
+          "description": "Approval category"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Approval workflow status"
+        },
+        "applicantName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Applicant full name"
+        },
+        "gradeApplying": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Grade applying for"
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Morning", "Afternoon"],
+          "description": "Shift preference"
+        },
+        "parentName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Parent/guardian name"
+        },
+        "parentPhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Parent phone"
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Parent Gmail"
+        },
+        "dob": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Date of birth"
+        },
+        "amountEtb": {
+          "type": "number",
+          "description": "Expense amount in ETB"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["id", "title", "subtitle", "type", "status", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Authenticated staff/parent account and strict position assignment"
+    },
+    "/staffInvites/{emailKey}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Admin-managed staff Gmail invitations (teacher with 1 class or finance)"
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Admin-managed teacher assignments supporting Gmail, UID, class change, and disable"
+    },
+    "/parentLinks/{emailKey}": {
+      "schema": { "$ref": "#/entities/ParentLink" },
+      "description": "Admin-managed parent Gmail registry linked to registered students"
+    },
+    "/studentAccounts/{authUid}": {
+      "schema": { "$ref": "#/entities/StudentAccountLink" },
+      "description": "Student Email/Password Auth UID to studentId mapping (never stores passwords; supports revocation and archive blocking)"
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/SchoolClass" },
+      "description": "Campus classes and assigned teacher mapping"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student registration records (kept strictly separate from fee data; supports soft-archive and restore)"
+    },
+    "/gradeSubjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/GradeSubject" },
+      "description": "Ethiopian curriculum subject list per grade and term managed by Admin"
+    },
+    "/subjectMarks/{markId}": {
+      "schema": { "$ref": "#/entities/SubjectMark" },
+      "description": "Unified per-student per-subject marks shared across Admin, assigned Teacher, and Student portal"
+    },
+    "/monthlyAttendance/{docId}": {
+      "schema": { "$ref": "#/entities/MonthlyAttendance" },
+      "description": "Monday-to-Friday monthly attendance sheet per student and month"
+    },
+    "/feeAccounts/{studentId}": {
+      "schema": { "$ref": "#/entities/FeeAccount" },
+      "description": "Separate student fee balance ledger managed exclusively by Finance"
+    },
+    "/receipts/{receiptNo}": {
+      "schema": { "$ref": "#/entities/FeeReceipt" },
+      "description": "ETB payment receipts (no deletions; corrections via reversals only)"
+    },
+    "/closings/{closingId}": {
+      "schema": { "$ref": "#/entities/DailyClosing" },
+      "description": "Daily Finance closing reconciliation records"
+    },
+    "/attendance/{studentId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily student attendance scoped by classId and studentId"
+    },
+    "/auditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/CorrectionAudit" },
+      "description": "Immutable attendance correction audit log"
+    },
+    "/examMarks/{studentId}": {
+      "schema": { "$ref": "#/entities/ExamMark" },
+      "description": "Term exam summary marks scoped by classId and studentId"
+    },
+    "/examSchedules/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSchedule" },
+      "description": "Scheduled campus exams scoped by classId"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Campus announcements accessible to approved staff and active students"
+    },
+    "/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/Approval" },
+      "description": "Admin pending admissions and approvals"
+    }
+  }
+}

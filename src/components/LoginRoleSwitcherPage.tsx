@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import { useSchool } from '../context/SchoolContext';
-import { ASSETS, ROLE_META } from '../data/seedData';
-import { UserRole } from '../types/school';
+import { ASSETS, POSITION_META } from '../data/seedData';
+import { UserPosition } from '../types/school';
 import { UI_COPY } from '../utils/i18n';
 
-const ROLES: { role: UserRole; icon: string }[] = [
-  { role: 'Admin', icon: 'admin_panel_settings' },
-  { role: 'Cashier', icon: 'payments' },
-  { role: 'Teacher', icon: 'school' },
-  { role: 'Parent', icon: 'family_restroom' },
-  { role: 'Student', icon: 'person_book' },
+const POSITIONS_INFO: { position: Exclude<UserPosition, 'pending' | 'parent'>; icon: string }[] = [
+  { position: 'admin', icon: 'admin_panel_settings' },
+  { position: 'finance', icon: 'payments' },
+  { position: 'teacher', icon: 'school' },
+  { position: 'student', icon: 'badge' },
 ];
 
 export default function LoginRoleSwitcherPage() {
@@ -21,29 +20,26 @@ export default function LoginRoleSwitcherPage() {
     darkMode,
     toggleDarkMode,
     setRoute,
-    loginAsRole,
+    position,
+    signInWithGoogle,
+    signInStudent,
+    logout,
+    firebaseUser,
+    authReady,
+    authLoading,
+    authError,
+    clearAuthError,
   } = useSchool();
 
-  const t = UI_COPY[lang];
-  const [selectedRole, setSelectedRole] = useState<UserRole>('Admin');
-  const [identifier, setIdentifier] = useState(ROLE_META.Admin.email);
-  const [password, setPassword] = useState('••••••••••••');
+  const [studentUsername, setStudentUsername] = useState('');
+  const [studentPassword, setStudentPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
 
-  const handleSelectRole = (role: UserRole) => {
-    setSelectedRole(role);
-    setIdentifier(ROLE_META[role].email);
-    setPassword('••••••••••••');
-  };
+  const t = UI_COPY[lang];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleStudentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    window.setTimeout(() => {
-      setSubmitting(false);
-      loginAsRole(selectedRole);
-    }, 350);
+    await signInStudent(studentUsername, studentPassword);
   };
 
   return (
@@ -134,13 +130,13 @@ export default function LoginRoleSwitcherPage() {
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-on-primary/10 text-primary-fixed text-[11px] font-semibold">
                   <span className="material-symbols-outlined text-[14px]">verified_user</span>
-                  <span>Unified Academic Portal</span>
+                  <span>Role-Enforced Campus Portal</span>
                 </span>
                 <h2 className="font-display text-[28px] leading-tight font-bold text-on-primary">
-                  Welcome back to your campus workspace.
+                  Staff &amp; Student Sign-In.
                 </h2>
                 <p className="text-sm text-primary-fixed/90 leading-relaxed">
-                  Manage daily attendance, student grades, fee collection, and parent communications from one secure, unified platform.
+                  Staff (Admin, Finance, Teachers) sign in with verified Google accounts. Students &amp; families sign in with their school-issued username and 6-digit password.
                 </p>
               </div>
             </div>
@@ -148,161 +144,242 @@ export default function LoginRoleSwitcherPage() {
             <div className="relative z-10 mt-10 pt-6 border-t border-on-primary/15 flex items-center justify-between text-primary-fixed-dim text-xs">
               <span>Academic Year 2024/25</span>
               <span className="inline-flex items-center gap-1.5 text-secondary-fixed">
-                <span className="material-symbols-outlined text-[14px]">verified</span>
-                Jigjiga Campus
+                <span className="material-symbols-outlined text-[14px]">lock</span>
+                Default-Deny RBAC
               </span>
             </div>
           </section>
 
-          {/* Right Authentication & Role Switcher Panel */}
+          {/* Right Authentication Panel */}
           <section className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
-            <div className="mb-6">
+            <div className="mb-5">
               <h2 className="font-display text-2xl font-semibold text-on-surface dark:text-inverse-on-surface">
                 {t.signIn}
               </h2>
               <p className="text-sm text-on-surface-variant dark:text-primary-fixed-dim mt-1">
-                Enter your credentials or select a demo role below to preview permissions.
+                Choose Staff Google Sign-In or Student Username &amp; Password below.
               </p>
             </div>
 
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <div>
-                <label
-                  className="block text-sm font-medium text-on-surface dark:text-inverse-on-surface mb-1.5"
-                  htmlFor="identifier"
-                >
-                  Email or Phone Number
-                </label>
-                <div className="relative">
-                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant dark:text-primary-fixed-dim absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    person
-                  </span>
-                  <input
-                    id="identifier"
-                    type="text"
-                    required
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="e.g. admin@fatugaschool.edu.et or +251 91 234 5678"
-                    className="w-full h-10 pl-10 pr-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow"
-                  />
+            {/* Auth Error Banner */}
+            {authError && (
+              <div className="mb-4 p-3.5 rounded-lg bg-error-container text-on-error-container border border-error/20 flex items-start justify-between gap-3 text-xs">
+                <div className="flex items-start gap-2">
+                  <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+                  <span>{authError}</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={clearAuthError}
+                  className="font-semibold underline shrink-0"
+                >
+                  Dismiss
+                </button>
               </div>
+            )}
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    className="block text-sm font-medium text-on-surface dark:text-inverse-on-surface"
-                    htmlFor="password"
-                  >
-                    Password
-                  </label>
+            {firebaseUser ? (
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl border border-primary-container/40 bg-primary-fixed/20 dark:bg-primary-container/20 flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {firebaseUser.photoURL ? (
+                      <img
+                        src={firebaseUser.photoURL}
+                        alt={firebaseUser.displayName || 'User'}
+                        className="w-11 h-11 rounded-full object-cover border border-outline-variant shrink-0"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-11 h-11 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold shrink-0">
+                        {(firebaseUser.displayName || firebaseUser.email || 'U')[0].toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-semibold text-on-surface dark:text-inverse-on-surface truncate">
+                          {firebaseUser.displayName || 'Authenticated User'}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${POSITION_META[position].badgeClass}`}
+                        >
+                          {POSITION_META[position].label}
+                        </span>
+                      </div>
+                      <p className="text-xs text-on-surface-variant dark:text-primary-fixed-dim truncate">
+                        {firebaseUser.email}
+                      </p>
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setIdentifier(ROLE_META[selectedRole].email)}
-                    className="text-xs font-medium text-primary-container dark:text-inverse-primary hover:underline"
+                    onClick={() => void logout()}
+                    className="px-3 py-1.5 rounded-lg border border-outline-variant dark:border-outline text-xs font-medium text-error hover:bg-error-container/40 transition-colors"
                   >
-                    Reset demo password
+                    Sign Out
                   </button>
                 </div>
-                <div className="relative">
-                  <span className="material-symbols-outlined text-[20px] text-on-surface-variant dark:text-primary-fixed-dim absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    lock
+
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() => setRoute('dashboard')}
+                  className="w-full h-11 bg-primary-container hover:bg-primary text-on-primary rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-2"
+                >
+                  <span>
+                    {authLoading
+                      ? 'Syncing Campus Access...'
+                      : position === 'pending'
+                        ? 'View Approval Status'
+                        : position === 'student'
+                          ? 'Open Student Status Screen'
+                          : `Open ${POSITION_META[position].label} Dashboard`}
                   </span>
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full h-10 pl-10 pr-10 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow"
-                  />
+                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {/* 1. Staff: Sign in with Google */}
+                <div className="p-4 rounded-xl border border-outline-variant dark:border-outline bg-surface-container-low/60 dark:bg-inverse-surface space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary dark:text-inverse-primary">
+                      Staff: sign in with Google
+                    </span>
+                    <span className="text-[11px] text-on-surface-variant dark:text-inverse-on-surface/70">
+                      Admin · Finance · Teachers
+                    </span>
+                  </div>
                   <button
                     type="button"
-                    aria-label="Toggle password visibility"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-primary-fixed-dim hover:text-on-surface"
+                    disabled={!authReady || authLoading}
+                    onClick={() => void signInWithGoogle()}
+                    className="w-full h-11 bg-primary-container hover:bg-primary disabled:opacity-60 text-on-primary rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-2.5 shadow-sm"
                   >
-                    <span className="material-symbols-outlined text-[20px]">
-                      {showPassword ? 'visibility_off' : 'visibility'}
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#ffffff"
+                        d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"
+                      />
+                    </svg>
+                    <span>
+                      {authLoading
+                        ? 'Connecting...'
+                        : !authReady
+                          ? 'Initializing Firebase...'
+                          : 'Staff: Sign in with Google'}
                     </span>
                   </button>
                 </div>
-              </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-10 bg-primary-container hover:bg-primary text-on-primary rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 mt-2"
-              >
-                <span>{submitting ? 'Signing in...' : `Sign In as ${selectedRole}`}</span>
-                <span className="material-symbols-outlined text-[18px]">login</span>
-              </button>
-            </form>
+                {/* 2. Student: Username and Password */}
+                <form
+                  onSubmit={handleStudentLogin}
+                  className="p-4 rounded-xl border border-outline-variant dark:border-outline bg-surface-container-low/60 dark:bg-inverse-surface space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-secondary dark:text-secondary-fixed-dim">
+                      Student: username and password
+                    </span>
+                    <span className="text-[11px] text-on-surface-variant dark:text-inverse-on-surface/70">
+                      Shared with Parent
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold mb-1 text-on-surface-variant dark:text-inverse-on-surface/80">
+                        Username
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        autoComplete="username"
+                        value={studentUsername}
+                        onChange={(e) => setStudentUsername(e.target.value)}
+                        placeholder="e.g. abdiwa.010412"
+                        className="w-full h-10 px-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-on-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-container"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold mb-1 text-on-surface-variant dark:text-inverse-on-surface/80">
+                        6-Digit Password
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          autoComplete="current-password"
+                          value={studentPassword}
+                          onChange={(e) => setStudentPassword(e.target.value)}
+                          placeholder="••••••"
+                          className="w-full h-10 pl-3 pr-9 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-on-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-container"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label="Toggle password visibility"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">
+                            {showPassword ? 'visibility_off' : 'visibility'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!authReady || authLoading}
+                    className="w-full h-10 rounded-lg border border-primary-container bg-secondary-fixed/70 hover:bg-secondary-fixed text-on-secondary-fixed text-sm font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">login</span>
+                    <span>{authLoading ? 'Signing In...' : 'Student Sign In'}</span>
+                  </button>
+                </form>
+              </div>
+            )}
 
             {/* Divider */}
-            <div className="relative my-6">
+            <div className="relative my-5">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-outline-variant dark:border-outline" />
               </div>
               <div className="relative flex justify-center">
                 <span className="px-3 bg-surface-container-lowest dark:bg-on-background text-[11px] font-semibold text-on-surface-variant dark:text-primary-fixed-dim uppercase tracking-wider">
-                  Quick Demo Role Access
+                  Campus Positions &amp; Access Scope
                 </span>
               </div>
             </div>
 
-            {/* 5 Role Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              {ROLES.map((item, idx) => {
-                const active = selectedRole === item.role;
+            {/* 4 Position Reference Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {POSITIONS_INFO.map((item) => {
+                const meta = POSITION_META[item.position];
                 return (
-                  <button
-                    key={item.role}
-                    type="button"
-                    onClick={() => handleSelectRole(item.role)}
-                    className={`${
-                      idx === 4 ? 'col-span-2 sm:col-span-1' : ''
-                    } flex flex-col items-center justify-center p-3 rounded-lg border transition-all text-center ${
-                      active
-                        ? 'border-primary-container bg-primary-fixed/30 dark:border-inverse-primary dark:bg-primary-container/30'
-                        : 'border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface hover:border-primary-container dark:hover:border-inverse-primary'
-                    }`}
+                  <div
+                    key={item.position}
+                    className="p-3 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface space-y-1"
                   >
-                    <span className="material-symbols-outlined text-[22px] text-primary-container dark:text-inverse-primary mb-1">
-                      {item.icon}
-                    </span>
-                    <span className="text-xs font-medium text-on-surface dark:text-inverse-on-surface">
-                      {item.role}
-                    </span>
-                  </button>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[18px] text-primary-container dark:text-inverse-primary">
+                          {item.icon}
+                        </span>
+                        <span className="text-xs font-bold text-on-surface dark:text-inverse-on-surface">
+                          {meta.title}
+                        </span>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badgeClass}`}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-on-surface-variant dark:text-primary-fixed-dim leading-snug">
+                      {meta.desc}
+                    </p>
+                  </div>
                 );
               })}
-            </div>
-
-            {/* Role Permissions Preview Box */}
-            <div className="mt-4 p-3.5 rounded-lg bg-surface-container-low dark:bg-inverse-surface border border-outline-variant dark:border-outline flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[20px] text-secondary dark:text-secondary-fixed-dim shrink-0 mt-0.5">
-                  info
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-on-surface dark:text-inverse-on-surface">
-                    {selectedRole} Role Permissions
-                  </p>
-                  <p className="text-xs text-on-surface-variant dark:text-primary-fixed-dim mt-0.5">
-                    {ROLE_META[selectedRole].desc}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => loginAsRole(selectedRole)}
-                className="shrink-0 px-3 py-1.5 rounded-lg border border-primary-container/30 bg-surface-container-lowest dark:bg-on-background text-xs font-semibold text-primary dark:text-inverse-primary hover:bg-primary-fixed/40 transition-colors whitespace-nowrap"
-              >
-                Launch →
-              </button>
             </div>
           </section>
         </div>

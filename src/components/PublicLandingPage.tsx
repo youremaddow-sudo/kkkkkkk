@@ -26,26 +26,35 @@ export default function PublicLandingPage() {
   const [parentEmail, setParentEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentName.trim() || !gradeApplying || !parentName.trim() || !parentPhone.trim()) return;
-    submitOnlineAdmission({
-      studentName: studentName.trim(),
-      dob,
-      gradeApplying,
-      shift,
-      parentName: parentName.trim(),
-      parentPhone: parentPhone.trim(),
-      parentEmail: parentEmail.trim(),
-    });
-    setSubmitted(true);
-    setStudentName('');
-    setDob('');
-    setGradeApplying('');
-    setShift('Morning');
-    setParentName('');
-    setParentPhone('');
-    setParentEmail('');
+    setSubmitting(true);
+    try {
+      await submitOnlineAdmission({
+        studentName: studentName.trim(),
+        dob,
+        gradeApplying,
+        shift,
+        parentName: parentName.trim(),
+        parentPhone: parentPhone.trim(),
+        parentEmail: parentEmail.trim(),
+      });
+      setSubmitted(true);
+      setStudentName('');
+      setDob('');
+      setGradeApplying('');
+      setShift('Morning');
+      setParentName('');
+      setParentPhone('');
+      setParentEmail('');
+    } catch {
+      // SchoolContext toast already reports the error
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
